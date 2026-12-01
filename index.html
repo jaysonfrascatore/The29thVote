@@ -916,7 +916,7 @@
   <hr>
 
   <section class="bar-wrap" aria-label="Share of caucus by position">
-    <div class="majority-label">29 votes to become Majority Leader</div>
+    <div class="majority-label">28 votes to become Majority Leader</div>
     <div class="majority-arrow"></div>
     <div class="bar" id="bar"><div class="majority-line"></div></div>
     <div class="legend" id="legend"></div>
@@ -949,6 +949,8 @@
   <hr>
 
   <section class="nopos" id="nopos" aria-label="Senators with no public position"></section>
+
+  <p class="note">The 29th vote has learned that Chris Murphy will not be voting due to health reasons. This lowers the majority threshold from 29 (avoiding a 28-28 tie), to 27.5, meaning 28 Senators will be a majority. There is now a 0% chance of a tie.</p>
   </div>
 
   <div id="viewHistory" hidden>
@@ -986,13 +988,13 @@
     <hr>
     <section>
       <h2 class="sim-h2">Projected votes since Nov. 11</h2>
-      <p class="sim-sub">Each point is one hourly check: the average number of votes each candidate got across all 11,111 runs, with the shaded bands covering the middle 80% of runs. The dashed line is 29, the majority of 56 needed to win. The chart runs to the vote.</p>
+      <p class="sim-sub">Each point is one hourly check: the average number of votes each candidate got across all 11,111 runs, with the shaded bands covering the middle 80% of runs. The dashed line is 28, the majority of 55 voting needed to win. The chart runs to the vote.</p>
       <div class="trend" id="simTrendSeats"></div>
     </section>
     <hr>
     <section>
       <h2 class="sim-h2">Chance of winning since Nov. 11 <button type="button" class="mini-shot" id="winShot" title="Screenshot this chart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="lbl">Screenshot</span></button></h2>
-      <p class="sim-sub">How often each candidate won the runs at each check. A 28–28 tie would go to another ballot, so it counts as half a win for each. Hover, or tap and drag, to see what changed at each point.</p>
+      <p class="sim-sub">How often each candidate won the runs at each check. With 55 voters, a tie is impossible, so every run has a winner. Hover, or tap and drag, to see what changed at each point.</p>
       <div class="trend" id="simTrendWin"></div>
     </section>
     <hr>
@@ -1028,7 +1030,7 @@
     <hr>
 
     <section class="bar-wrap" aria-label="Your predicted share of the caucus">
-      <div class="majority-label"><span class="wincheck" aria-hidden="true">✓</span>29 votes to become Majority Leader</div>
+      <div class="majority-label"><span class="wincheck" aria-hidden="true">✓</span>28 votes to become Majority Leader</div>
       <div class="majority-arrow"></div>
       <div class="bar" id="pBar"><div class="majority-line"></div></div>
       <div class="legend" id="pLegend"></div>
@@ -1097,7 +1099,10 @@
 <script>
 /* ================= DATA (edit this block on each update) ================= */
 const TOTAL = 56;
-const NEEDED = 29;
+// Chris Murphy is not voting in the Dec. 1 vote, so 55 senators vote and 28 is a majority. With an odd number voting, no tie is possible.
+const NOT_VOTING = ["Chris Murphy"];
+const VOTING = TOTAL - NOT_VOTING.length;
+const NEEDED = Math.floor(VOTING / 2) + 1;
 const SUBTITLE = "Public positions of the 56-member Senate Democratic caucus";
 const KOFI_URL = "https://ko-fi.com/jaysonfras";
 const LAST_UPDATED = "Last updated on November 30th, 2026 at 7:00pm";
@@ -1126,7 +1131,6 @@ const SENATORS = {
     ["Cory Booker", "NJ", "Praised Schumer's handling of the midterms but hasn't committed."],
     ["Raphael Warnock", "GA", "Won't commit. Says he wants to hear from anyone who thinks they should lead."],
     ["Elizabeth Warren", "MA", "Reported member of the anti-Schumer “Fight Club.” No recent public answer."],
-    ["Chris Murphy", "CT", "Reported member of the anti-Schumer “Fight Club.” No recent public answer."],
     ["Jon Ossoff", "GA", "His campaign wouldn't say whether he'd back Schumer."],
     ["Ben Ray Luján", "NM", "Deflected when asked, pointing out no one is running against Schumer yet."],
     ["Alex Padilla", "CA", "Declined to commit without further conversation."],
@@ -1172,6 +1176,7 @@ const SENATORS = {
 // Senators with no public position yet (shown as a plain list, sorted by state). Move a name out of here when they go on the record.
 const NO_POSITION = [
   ["Adam Schiff", "CA"],
+  ["Chris Murphy", "CT", "", "His office says he won't take part in the Dec. 1 vote while he focuses on rehabilitation."],
   ["Amy Klobuchar", "MN", "\u2020", "Elected Minnesota governor, so her seat will go to an appointee. Hasn't said publicly where she stands on Schumer."],
 ];
 const NO_POSITION_DEFAULT = "Hasn't said publicly whether they'll back Schumer for majority leader.";
@@ -1406,6 +1411,14 @@ const NEWS = [
     "Politico reports that Sen. Elizabeth Warren has given no sign she plans to pick a side before the Dec. 1 vote. Three aides, speaking anonymously, say some Democrats think she has little reason to cross Schumer as she prepares to take on new roles. Fellow Massachusetts Sen. Ed Markey is also publicly neutral, even as dozens of activist groups back home urge both of them to oppose Schumer.",
     "No change. Both stay in Unclear, since neither has said how they'll vote.",
     [["Politico", "https://www.politico.com/news/2026/11/27/elizabeth-warren-senate-power-01184222"]]],
+  ["Nov. 30", "", "no movement", "Van Hollen sends his leadership memo",
+    "Van Hollen sends Senate Democrats a memo laying out his vision for majority leader a day before the Dec. 1 vote. It covers caucus culture, how leaders are chosen, Senate operations, and the 2028 map.",
+    "No change. A candidate's platform isn't a senator's vote, so nobody moves until they say so themselves.",
+    [["Punchbowl News", "https://punchbowl.news/wp-content/uploads/Caucus-Memo-Organizing-to-Deliver-11-30-26.pdf"]]],
+  ["Nov. 30", "", "significant", "Murphy won't vote in the leader race",
+    "Sen. Chris Murphy's office says he remains focused on his rehabilitation and won't take part in tomorrow's election. It says he's making progress toward a full recovery and looks forward to returning in the new Congress.",
+    "Moved from Unclear to No public position. He's out of the Dec. 1 vote itself.",
+    [["Politico", "https://www.politico.com/live-updates/2026/11/30/congress/murphy-out-for-leadership-vote-01185572"]]],
 ];
 /* ======================================================================== */
 
@@ -2899,9 +2912,9 @@ function shotTrendPts() {
   return { pts: pts.map(p => ({ p, t: simStamp(p[0]) })), t0, tEnd };
 }
 const SHOT_SEATS_O = {
-  yMin: 16, yMax: 40, step: 4, fmt: v => v, ref: 28.5, refLabel: "29 to win",
+  yMin: 16, yMax: 40, step: 4, fmt: v => v, ref: NEEDED - 0.5, refLabel: `${NEEDED} to win`,
   lines: [{ v: p => p[1], lo: p => p[2], hi: p => p[3], c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => p[1].toFixed(1) },
-          { v: p => 56 - p[1], lo: p => 56 - p[3], hi: p => 56 - p[2], c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => (56 - p[1]).toFixed(1) }] };
+          { v: p => votingAt(p) - p[1], lo: p => votingAt(p) - p[3], hi: p => votingAt(p) - p[2], c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => (votingAt(p) - p[1]).toFixed(1) }] };
 const SHOT_WIN_O = {
   yMin: 0, yMax: 100, step: 25, fmt: v => v + "%", ref: 50, refLabel: "50%",
   lines: [{ v: p => simWin(p), c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => simWin(p).toFixed(1) + "%" },
@@ -2909,14 +2922,14 @@ const SHOT_WIN_O = {
 function shotHistogram(P, x, y, w, h) {
   const { T } = P, st = simCur, hst = st.hist; let lo = 56, hi = 0;
   for (let k = 0; k <= 56; k++) if (hst[k]) { lo = Math.min(lo, k); hi = Math.max(hi, k); }
-  lo = Math.min(lo, 27); hi = Math.max(hi, 30);
+  lo = Math.min(lo, NEEDED - 1); hi = Math.max(hi, NEEDED + 1);
   const n = hi - lo + 1, bw = w / n, top = y + 26, base = y + h - 30, max = Math.max(...hst.slice(lo, hi + 1), 1);
-  const x29 = x + (29 - lo) * bw;
+  const x29 = x + (NEEDED - lo) * bw;
   P.g.save(); P.g.globalAlpha = .5; P.g.fillStyle = T.INK; P.g.fillRect(x29 - 2, y + 6, 2, base - y - 6); P.g.restore();
-  P.text("29 to win", x29 + 5, y + 18, { w: 700, px: 13 });
+  P.text(`${NEEDED} to win`, x29 + 5, y + 18, { w: 700, px: 13 });
   for (let k = lo; k <= hi; k++) {
     const c = hst[k], bh = c ? Math.max(2, (base - top) * c / max) : 0, bx = x + (k - lo) * bw;
-    const col = k >= 29 ? "#2F6FD0" : k <= 27 ? "#12A6CC" : "#8a6fd1";
+    const col = k >= NEEDED ? "#2F6FD0" : k <= NEEDED - 1 ? "#12A6CC" : "#8a6fd1";
     if (bh) P.rr(bx + 2, base - bh, bw - 4, bh, 3, col);
     if (c) P.text(c > 999 ? (c / 1000).toFixed(1) + "k" : String(c), bx + bw / 2, base - bh - 6, { w: 600, px: bw < 26 ? 11 : 12.5, color: T.MUTED, align: "center" });
     P.text(String(k), bx + bw / 2, base + 21, { w: 600, px: 13, color: T.MUTED, align: "center" });
@@ -2996,7 +3009,7 @@ function shotSimsDraw() {
     // three cards
     const cw = 330, gap = 24, cx0 = (W - 3 * cw - 2 * gap) / 2, ch = 196;
     const lead = st.sWin >= st.vWin ? 0 : 2;
-    const cards = [["Chuck Schumer", "NY", "#03045E", "#2F6FD0", st.sWin, "Schumer reaches 29"], [null, null, "#8a6fd1", "#8a6fd1", st.tie, "28–28 tie"], ["Chris Van Hollen", "MD", "#06566B", "#12A6CC", st.vWin, "Van Hollen reaches 29"]];
+    const cards = [["Chuck Schumer", "NY", "#03045E", "#2F6FD0", st.sWin, `Schumer reaches ${NEEDED}`], [null, null, "#8a6fd1", "#8a6fd1", st.tie, "Chance of a tie"], ["Chris Van Hollen", "MD", "#06566B", "#12A6CC", st.vWin, `Van Hollen reaches ${NEEDED}`]];
     for (let i = 0; i < 3; i++) {
       const [nm, s2, ring, col, n, lbl] = cards[i], x = cx0 + i * (cw + gap), mid = x + cw / 2;
       P.rr(x, y, cw, ch, 14, i === lead ? shotTint(col, .07, T.BG) : T.BG, i === lead ? col : T.RULE, i === lead ? 2 : 1.5);
@@ -3008,7 +3021,7 @@ function shotSimsDraw() {
     }
     y += ch + 40;
     const sw = (100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1), vw = (100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1);
-    y = P.rich([["In the middle run, Schumer gets "], [`${st.med} votes`, 800], [" to Van Hollen's "], [`${56 - st.med}`, 800], [". Most runs (the middle 80%) land between "], [`${st.lo} and ${st.hi}`, 800],
+    y = P.rich([["In the middle run, Schumer gets "], [`${st.med} votes`, 800], [" to Van Hollen's "], [`${VOTING - st.med}`, 800], [". Most runs (the middle 80%) land between "], [`${st.lo} and ${st.hi}`, 800],
       [" for Schumer. Counting a tie as a coin flip, that's a "], [`${sw}%`, 800, "#2F6FD0"], [" chance for Schumer and "], [`${vw}%`, 800, T.dark ? "#3cc3e2" : "#0e8cab"], [" for Van Hollen."]],
       W / 2, y, 900, { px: 18, lh: 27, align: "center" });
     if (locked) {
@@ -3023,7 +3036,7 @@ function shotSimsDraw() {
     P.text("How many votes Schumer got", W / 2, y, { w: 800, px: 24, align: "center" }); y += 28;
     y = P.para(`Each bar is how many of the ${simFmt(st.kept)} runs ended with that many votes for Schumer.`, W / 2, y, 860, { px: 15.5, lh: 22, color: T.MUTED, align: "center" }) + 6;
     y = shotHistogram(P, PAD + 10, y, W - 2 * PAD - 20, 300) + 8;
-    y = shotLegend(P, y + 26, [["Schumer reaches 29", "#2F6FD0"], ["28–28 tie", "#8a6fd1"], ["Van Hollen reaches 29", "#12A6CC"]]) + 24;
+    y = shotLegend(P, y + 26, [[`Schumer reaches ${NEEDED}`, "#2F6FD0"], ["Chance of a tie", "#8a6fd1"], [`Van Hollen reaches ${NEEDED}`, "#12A6CC"]]) + 24;
     return shotFooter(P, y, "These are simulations, not predictions. The odds come from sourced factors and the weights listed on the Simulations tab.");
   };
 }
@@ -3035,7 +3048,7 @@ function shotWinDraw() {
   return async P => {
     const { W, T, PAD } = P;
     let y = shotHeader(P, { title: "Chance of winning since Nov. 11",
-      sub: [["How often each candidate won the 11,111 simulated runs at each hourly check. A 28–28 tie counts as half a win for each. ", 400, T.MUTED], [shotAsOf() + ".", 400, T.MUTED]] });
+      sub: [["How often each candidate won the 11,111 simulated runs at each hourly check. With 55 voters, every run has a winner. ", 400, T.MUTED], [shotAsOf() + ".", 400, T.MUTED]] });
     P.rule(y); y += 30;
     y = await shotTrendChart(P, PAD - 10, y, W - 2 * PAD + 20, 420, pts, t0, tEnd, SHOT_WIN_O) + 18;
     const n = last[7] && !/^No change/.test(last[7]) ? last[7] : "";
@@ -3397,9 +3410,9 @@ function paintPred() {
     <h3>YOUR PREDICTION</h3>
     ${PRED_ORDER.map(k => `<div class="row"><span class="lab"><i class="chip${k === "none" ? " c-none" : ""}" style="background:${PRED[k].color}"></i>${PRED[k].label}</span><b>${c[k]}</b></div>`).join("")}
     <div class="pstatus ${out ? "ok" : ""}">
-      ${out === "schumer" ? `<span class="check big">✓</span><div><b>Schumer gets to 29</b><span>${c.yes} senators back him in your prediction.</span></div>`
-        : out === "vh" ? `<span class="check big">✓</span><div><b>Van Hollen gets to 29</b><span>${c.no} senators back him in your prediction.</span></div>`
-        : `<div><b>No one has 29 yet</b><span>Schumer ${c.yes} of 29 · Van Hollen ${c.no} of 29</span></div>`}
+      ${out === "schumer" ? `<span class="check big">✓</span><div><b>Schumer gets to ${NEEDED}</b><span>${c.yes} senators back him in your prediction.</span></div>`
+        : out === "vh" ? `<span class="check big">✓</span><div><b>Van Hollen gets to ${NEEDED}</b><span>${c.no} senators back him in your prediction.</span></div>`
+        : `<div><b>No one has ${NEEDED} yet</b><span>Schumer ${c.yes} of ${NEEDED} · Van Hollen ${c.no} of ${NEEDED}</span></div>`}
     </div>`;
   renderPredLists(c);
   renderQuestion();
@@ -3428,7 +3441,7 @@ function renderQuestion() {
     q.innerHTML = `
       <div class="qdone">
         <div class="qprog">All ${TOTAL} senators picked</div>
-        <h2>${out === "schumer" ? "In your prediction, Schumer stays majority leader." : out === "vh" ? "In your prediction, Van Hollen becomes majority leader." : "In your prediction, neither candidate gets to 29."}</h2>
+        <h2>${out === "schumer" ? "In your prediction, Schumer stays majority leader." : out === "vh" ? "In your prediction, Van Hollen becomes majority leader." : `In your prediction, neither candidate gets to ${NEEDED}.`}</h2>
         <p>Tap any name below to change your pick, or save your prediction as an image.</p>
         <div class="qbtns">
           <button type="button" class="qb qshot" id="pShot">Save my prediction</button>
@@ -3568,10 +3581,10 @@ function predShareSpec() {
         g.fillStyle = "#2e9e5b"; g.beginPath(); g.arc(RX + 13, y + 4, 13, 0, Math.PI * 2); g.fill();
         g.strokeStyle = "#fff"; g.lineWidth = 3; g.lineCap = "round"; g.lineJoin = "round";
         g.beginPath(); g.moveTo(RX + 7, y + 4); g.lineTo(RX + 11.5, y + 9); g.lineTo(RX + 19.5, y - 1); g.stroke();
-        text(out === "schumer" ? "Schumer gets to 29" : "Van Hollen gets to 29", RX + 34, y + 1, { w: 700, px: 13, color: "#1f7a45", maxW: RR - RX - 34 });
+        text(out === "schumer" ? `Schumer gets to ${NEEDED}` : `Van Hollen gets to ${NEEDED}`, RX + 34, y + 1, { w: 700, px: 13, color: "#1f7a45", maxW: RR - RX - 34 });
         text(`${out === "schumer" ? c.yes : c.no} votes`, RX + 34, y + 17, { px: 11.5, color: "#5b636d" });
       } else {
-        text("No one has 29 yet", RX, y + 1, { w: 700, px: 13, maxW: RR - RX });
+        text(`No one has ${NEEDED} yet`, RX, y + 1, { w: 700, px: 13, maxW: RR - RX });
         text(`Schumer ${c.yes} · Van Hollen ${c.no}`, RX, y + 17, { px: 11.5, color: "#5b636d", maxW: RR - RX });
       }
     },
@@ -4046,7 +4059,7 @@ const simBuild = (locks = {}) => {
   const S = SIM_SETTINGS, N_RUNS = S.runs;
   const roster = [];
   CATS.forEach(c => { if (c === "No public position") return; (SENATORS[c] || []).forEach(r => roster.push({ name: r[0], st: r[1], cat: c })); });
-  NO_POSITION.forEach(r => roster.push({ name: r[0], st: r[1], cat: "No public position" }));
+  NO_POSITION.forEach(r => { if (!NOT_VOTING.includes(r[0])) roster.push({ name: r[0], st: r[1], cat: "No public position" }); });
   const src = k => Array.isArray(k) ? k : (SRC[k] || ["", ""]);
   roster.forEach(p => {
     let fs = SIM_FACTORS.filter(f => f[0] === p.name);
@@ -4128,11 +4141,11 @@ function simPaint() {
   const lead = st.sWin >= st.vWin ? "s" : "v";
   const card = (cls, big, lbl, n, av) => `<div class="sim-card ${cls}${cls === lead ? " lead" : ""}"><div class="sc-av">${av}</div><span class="big">${big}</span><span class="lbl">${lbl}</span><span class="n">${n}</span></div>`;
   simEl("simHead").innerHTML = st.kept ? [
-    card("s", simPct(st.sWin, st.kept) + "%", "Schumer reaches 29", `${simFmt(st.sWin)} of ${simFmt(st.kept)} runs`, avatar("Chuck Schumer", "NY", "#03045E", 46)),
-    card("t", simPct(st.tie, st.kept) + "%", "28–28 tie", `${simFmt(st.tie)} of ${simFmt(st.kept)} runs`, `<span class="avatar" style="--av:#8a6fd1;--sz:46px"><span class="av-ini" style="visibility:visible">28</span></span>`),
-    card("v", simPct(st.vWin, st.kept) + "%", "Van Hollen reaches 29", `${simFmt(st.vWin)} of ${simFmt(st.kept)} runs`, avatar("Chris Van Hollen", "MD", "#06566B", 46)),
+    card("s", simPct(st.sWin, st.kept) + "%", `Schumer reaches ${NEEDED}`, `${simFmt(st.sWin)} of ${simFmt(st.kept)} runs`, avatar("Chuck Schumer", "NY", "#03045E", 46)),
+    card("t", simPct(st.tie, st.kept) + "%", "Chance of a tie", `${VOTING} voters, so no ties`, `<span class="avatar" style="--av:#8a6fd1;--sz:46px"><span class="av-ini" style="visibility:visible">${VOTING}</span></span>`),
+    card("v", simPct(st.vWin, st.kept) + "%", `Van Hollen reaches ${NEEDED}`, `${simFmt(st.vWin)} of ${simFmt(st.kept)} runs`, avatar("Chris Van Hollen", "MD", "#06566B", 46)),
   ].join("") : `<p class="sim-sub" style="grid-column:1/-1">None of the ${simFmt(R)} runs match every lock you set. Remove one to see results.</p>`;
-  simEl("simMedian").innerHTML = st.kept ? `In the middle run, Schumer gets <b>${st.med} votes</b> to Van Hollen's <b>${56 - st.med}</b>. Most runs (the middle 80%) land between <b>${st.lo} and ${st.hi}</b> for Schumer. Counting a tie as a coin flip, that's a <b style="color:#2F6FD0">${(100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1)}%</b> chance for Schumer and <b style="color:#0e8cab">${(100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1)}%</b> for Van Hollen.` +
+  simEl("simMedian").innerHTML = st.kept ? `In the middle run, Schumer gets <b>${st.med} votes</b> to Van Hollen's <b>${VOTING - st.med}</b>. Most runs (the middle 80%) land between <b>${st.lo} and ${st.hi}</b> for Schumer. Counting a tie as a coin flip, that's a <b style="color:#2F6FD0">${(100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1)}%</b> chance for Schumer and <b style="color:#0e8cab">${(100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1)}%</b> for Van Hollen.` +
     (locked ? `<br><span style="color:var(--muted)">All ${simFmt(R)} runs redone as if your locked senators had endorsed on the record. Everyone else keeps their own odds.</span>` : "") : "";
   // Lock chips
   const lk = simEl("simLocks"); lk.hidden = !locked;
@@ -4144,18 +4157,18 @@ function simPaint() {
 function simHist() {
   const st = simCur, h = st.hist; let lo = 56, hi = 0;
   for (let k = 0; k <= 56; k++) if (h[k] || simBase.hist[k]) { lo = Math.min(lo, k); hi = Math.max(hi, k); }
-  lo = Math.min(lo, 27); hi = Math.max(hi, 30);
+  lo = Math.min(lo, NEEDED - 1); hi = Math.max(hi, NEEDED + 1);
   const W = 760, H = 230, pad = 26, n = hi - lo + 1, bw = (W - 20) / n, max = Math.max(...h.slice(lo, hi + 1), 1);
   let s = `<svg viewBox="0 0 ${W} ${H + pad}" role="img" aria-label="Histogram of Schumer vote totals">`;
-  const x29 = 10 + (29 - lo) * bw;
-  s += `<rect x="${x29 - 2}" y="0" width="2" height="${H}" fill="var(--ink)" opacity=".5"/><text class="t29" x="${x29 + 4}" y="12">29 to win</text>`;
+  const x29 = 10 + (NEEDED - lo) * bw;
+  s += `<rect x="${x29 - 2}" y="0" width="2" height="${H}" fill="var(--ink)" opacity=".5"/><text class="t29" x="${x29 + 4}" y="12">${NEEDED} to win</text>`;
   for (let k = lo; k <= hi; k++) {
     const c = h[k], bh = c ? Math.max(2, (H - 26) * c / max) : 0, x = 10 + (k - lo) * bw;
-    const col = k >= 29 ? "#2F6FD0" : k <= 27 ? "#12A6CC" : "#8a6fd1";
+    const col = k >= NEEDED ? "#2F6FD0" : k <= NEEDED - 1 ? "#12A6CC" : "#8a6fd1";
     s += `<g class="hb${simPick === k ? " on" : ""}" data-k="${k}"><rect x="${x}" y="0" width="${bw}" height="${H}" fill="transparent"/>` +
       `<rect x="${x + 2}" y="${H - bh}" width="${bw - 4}" height="${bh}" rx="3" fill="${col}"/>` +
       (c ? `<text x="${x + bw / 2}" y="${H - bh - 5}" text-anchor="middle" style="font-size:${bw < 22 ? 8.5 : 10}px">${c > 999 ? (c / 1000).toFixed(1) + "k" : c}</text>` : "") +
-      `<text x="${x + bw / 2}" y="${H + 17}" text-anchor="middle">${k}</text><title>${k} Schumer, ${56 - k} Van Hollen: ${simFmt(c)} runs</title></g>`;
+      `<text x="${x + bw / 2}" y="${H + 17}" text-anchor="middle">${k}</text><title>${k} Schumer, ${VOTING - k} Van Hollen: ${simFmt(c)} runs</title></g>`;
   }
   s += `</svg>`;
   const el = simEl("simHist"); el.innerHTML = s; el.classList.toggle("picked", simPick != null);
@@ -4180,7 +4193,7 @@ function simSamples() {
     const s = V.sCount[r], N = V.N;
     const sur = V.roster.map((p, i) => ({ p, v: V.votes[r * N + i] })).filter(o => o.p.fixed == null && ((o.v && o.p.p < .5) || (!o.v && o.p.p > .5)));
     const surS = sur.filter(o => o.v).map(o => o.p.name.split(" ").slice(-1)[0]), surV = sur.filter(o => !o.v).map(o => o.p.name.split(" ").slice(-1)[0]);
-    return `<div class="sample"><b>Run #${simFmt(r + 1)}</b><div class="res" style="color:${s >= 29 ? "#2F6FD0" : s <= 27 ? "#12A6CC" : "#8a6fd1"}">${s >= 29 ? "Schumer wins" : s <= 27 ? "Van Hollen wins" : "Tie"}, ${s}–${56 - s}</div>${simMini(r)}` +
+    return `<div class="sample"><b>Run #${simFmt(r + 1)}</b><div class="res" style="color:${s >= NEEDED ? "#2F6FD0" : s <= NEEDED - 1 ? "#12A6CC" : "#8a6fd1"}">${s >= NEEDED ? "Schumer wins" : s <= NEEDED - 1 ? "Van Hollen wins" : "Tie"}, ${s}–${VOTING - s}</div>${simMini(r)}` +
       `<div class="sur">${surV.length ? `<b>Leaned Schumer, voted Van Hollen:</b> ${surV.join(", ")}<br>` : ""}${surS.length ? `<b>Leaned Van Hollen, voted Schumer:</b> ${surS.join(", ")}` : ""}${!sur.length ? "Everyone voted the way they lean." : ""}</div></div>`;
   }).join("");
 }
@@ -4192,7 +4205,9 @@ function simStamp(label) {   // "Nov. 13, 4 PM" or "Dec. 1" -> hours since Jan 1
   const h = m[3] ? (+m[3] % 12) + (m[5] === "PM" ? 12 : 0) : 12;
   return Date.UTC(2026, SIM_MONTHS[m[1]], +m[2], h, +(m[4] || 0)) / 3600000;
 }
-const simWin = p => Math.round(10 * (p[4] + p[6] / 2)) / 10;   // a 28-28 tie counts as a coin flip
+const simWin = p => Math.round(10 * (p[4] + p[6] / 2)) / 10;
+// Trend points from Nov. 30, 7 PM on are counted with 55 voters; earlier points still had Murphy voting.
+const votingAt = p => { const t = simStamp(p[0]); return t != null && t >= simStamp("Nov. 30, 7 PM") ? VOTING : TOTAL; };   // a 28-28 tie counts as a coin flip
 let simTrendClose = null;
 function simTrend() {
   const pts = SIM_HISTORY.filter(p => simStamp(p[0]) != null);
@@ -4200,9 +4215,9 @@ function simTrend() {
   const t0 = simStamp(pts[0][0]) ?? 0, tEnd = simStamp(LEADER_VOTE.date) ?? simStamp("Dec. 1");
   const pts2 = pts.map(p => ({ p, t: simStamp(p[0]) ?? t0 }));
   simDrawTrend("simTrendSeats", pts2, t0, tEnd, {
-    yMin: 16, yMax: 40, step: 4, fmt: v => v, ref: 28.5, refLabel: "29 to win",
+    yMin: 16, yMax: 40, step: 4, fmt: v => v, ref: NEEDED - 0.5, refLabel: `${NEEDED} to win`,
     lines: [{ v: p => p[1], lo: p => p[2], hi: p => p[3], c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => p[1].toFixed(1) },
-            { v: p => 56 - p[1], lo: p => 56 - p[3], hi: p => 56 - p[2], c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => (56 - p[1]).toFixed(1) }] });
+            { v: p => votingAt(p) - p[1], lo: p => votingAt(p) - p[3], hi: p => votingAt(p) - p[2], c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => (votingAt(p) - p[1]).toFixed(1) }] });
   simDrawTrend("simTrendWin", pts2, t0, tEnd, {
     yMin: 0, yMax: 100, step: 25, fmt: v => v + "%", ref: 50, refLabel: "50%",
     lines: [{ v: p => simWin(p), c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => simWin(p).toFixed(1) + "%" },
@@ -4212,7 +4227,7 @@ function simTip(p) {
   const w = simWin(p), note = p[7] || "";
   return `<b>${p[0]}</b>
     <div class="tt-row"><i style="background:#2F6FD0"></i>Schumer<span>${w.toFixed(1)}%</span><span>${p[1].toFixed(1)} votes</span></div>
-    <div class="tt-row"><i style="background:#12A6CC"></i>Van Hollen<span>${(100 - w).toFixed(1)}%</span><span>${(56 - p[1]).toFixed(1)} votes</span></div>
+    <div class="tt-row"><i style="background:#12A6CC"></i>Van Hollen<span>${(100 - w).toFixed(1)}%</span><span>${(votingAt(p) - p[1]).toFixed(1)} votes</span></div>
     <div class="tt-sub">Middle 80% of runs: Schumer ${p[2]}–${p[3]} votes</div>
     ${note ? `<div class="tt-note">${note.length > 280 ? note.slice(0, 277).replace(/\s+\S*$/, "") + "…" : note}</div>` : ""}`;
 }
@@ -4346,7 +4361,7 @@ function simStand(rows) {
       <button type="button" class="st-side t" data-sfilter="Toss-up" aria-pressed="${simFilter === "Toss-up"}"><b>${toss}</b>Toss-up</button>
       <button type="button" class="st-side v" data-sfilter="V" aria-pressed="${simFilter === "V"}"><b>${sideV}</b>Van Hollen</button>
     </div>
-    <div class="st-bar">${segs}${mark(N / 2, "29 to win")}</div>
+    <div class="st-bar">${segs}${mark(N / 2, `${NEEDED} to win`)}</div>
     <div class="st-key">${key}</div>
     <p class="st-need">${more("Schumer", sideS)}, while ${more("Van Hollen", sideV).replace(" to become Majority Leader", "")}. <span class="asof">This is based on current endorsements and leanings as of ${CHECKED}${locked ? ", plus the locks you set" : ""}.</span></p>
     ${pick ? `<p class="st-pick">Showing only ${simFilter === "S" ? "senators on Schumer's side" : simFilter === "V" ? "senators on Van Hollen's side" : simFilter} below. <button type="button" data-sfilter="*">Show everyone</button></p>` :
@@ -4467,7 +4482,7 @@ function spTip(q) {
       return sh >= 50 ? rs + rv : rv + rs; })()}
     <div class="tt-sub" style="margin:6px 0 2px">The race at this check</div>
     <div class="tt-row"><i style="background:#2F6FD0"></i>Schumer<span>${w.toFixed(1)}%</span><span>${q[1].toFixed(1)} votes</span></div>
-    <div class="tt-row"><i style="background:#12A6CC"></i>Van Hollen<span>${(100 - w).toFixed(1)}%</span><span>${(56 - q[1]).toFixed(1)} votes</span></div>
+    <div class="tt-row"><i style="background:#12A6CC"></i>Van Hollen<span>${(100 - w).toFixed(1)}%</span><span>${(votingAt(q) - q[1]).toFixed(1)} votes</span></div>
     <div class="tt-sub">Middle 80% of runs: Schumer ${q[2]}–${q[3]} votes</div>
     ${note ? `<div class="tt-note">${note.length > 280 ? note.slice(0, 277).replace(/\s+\S*$/, "") + "…" : note}</div>` : ""}`;
 }
@@ -4595,7 +4610,7 @@ function simMethod() {
     <p>A senator's score is all their points added up. A score turns into odds with a logistic curve (steepness ${S.k}), capped at ${Math.round(S.ceiling * 100)}% and ${Math.round(S.floor * 100)}% because the ballot is secret. Schumer and Van Hollen always vote for themselves.</p>
     <p>Each run also draws shared swings: one for the whole caucus, one for senators tied to the progressive wing (Medicare for All, "Fight Club"), one for senators tied to leadership (party posts, committee gavels, Schumer recruits), and one for each state's pair. Locking a senator swaps their public-stance line for a full on-record endorsement (+2.00 or −2.00) and redoes every run with the same seed, so they're scored like any senator who has endorsed, still capped at ${Math.round(S.ceiling * 100)}%, and nobody else's odds change. The runs use a fixed seed, so everyone sees the same ${simFmt(SIM.N_RUNS)}.</p>
     <p>The vote is set for <b>${LEADER_VOTE.date}</b>. If it gets moved up, every senator except the two candidates gets a small nudge toward Schumer, worth about <b>1.25 votes</b> in total, since an earlier vote leaves less time for defections and reads as a show of confidence.${LEADER_VOTE.movedUp ? " <b>That nudge is on now.</b>" : ""}</p>
-    <p>The two charts at the top go back to the tracker's launch on Nov. 11. Earlier points were rebuilt from each senator's tracker position at that hour, using the same factors and weights, and only at times inside the hourly check window (8 AM to 1 AM through Nov. 14, 9 AM to midnight since). A 28–28 tie counts as half a win for each candidate.</p>`;
+    <p>The two charts at the top go back to the tracker's launch on Nov. 11. Earlier points were rebuilt from each senator's tracker position at that hour, using the same factors and weights, and only at times inside the hourly check window (8 AM to 1 AM through Nov. 14, 9 AM to midnight since). With 55 voters, a tie is impossible.</p>`;
 }
 document.addEventListener("click", e => {
   if (view !== "sims") return;
