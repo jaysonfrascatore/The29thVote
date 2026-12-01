@@ -315,14 +315,13 @@
   .ring2 { display: inline-flex; border-radius: 50%; padding: 4px; border: 2.4px dotted #2e9e5b; flex: none; align-self: start; }
   .srow > .ring2 { grid-row: 1 / 4; margin: -7px 0 0 0; padding: 4px; }
   .srow > .ring2 > .avatar { --sz: 36px !important; }
-  .srow > .ring2 > .avatar { box-shadow: 0 0 0 2px var(--bgx, #fff), 0 0 0 4px #9ADBEA; }
+  .srow > .ring2 > .avatar { box-shadow: none; }
   @media (max-width: 700px) { .srow > .ring2 { grid-row: 1; } }
   .srow.rev > .avatar { box-shadow: 0 0 0 2px var(--bgx, #fff), 0 0 0 3.5px #2e9e5b; }
   .rev-ring { fill: none; stroke: #2e9e5b; stroke-width: 1.8; pointer-events: none; }
-  .rev-ring.partial { stroke: #9ADBEA; stroke-width: 2; }
-  .rev-ring.dots { stroke: #2e9e5b; stroke-width: 2.2; stroke-dasharray: 0.1 3.6; stroke-linecap: round; }
-  .rev-icon.partial { border: 2px solid #9ADBEA; outline: 2px dotted #2e9e5b; outline-offset: 1.5px; }
-  li.revealed.partial .ndot { box-shadow: 0 0 0 1.5px var(--bgx, #fff), 0 0 0 3px #9ADBEA; outline: 1.8px dotted #2e9e5b; outline-offset: 3.6px; }
+  .rev-ring.partial { stroke: #2e9e5b; stroke-width: 2.2; stroke-dasharray: 0.1 3.6; stroke-linecap: round; }
+  .rev-icon.partial { border: 2.2px dotted #2e9e5b; }
+  li.revealed.partial .ndot { box-shadow: none; outline: 1.8px dotted #2e9e5b; outline-offset: 1.5px; }
   .rev-icon { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1.8px solid #2e9e5b; box-sizing: border-box; }
   li.revealed .ndot { box-shadow: 0 0 0 1.5px var(--bgx, #fff), 0 0 0 3px #2e9e5b; }
   html.dark li.revealed .ndot { box-shadow: 0 0 0 1.5px #111418, 0 0 0 3px #2e9e5b; }
@@ -554,7 +553,7 @@
   .pv-seg.o { background: #FF499E; color: #3a0a20; }
   .pv-seg.a { background: #ff6b35; color: #3a1405; }
   .pv-list li.other { border-color: color-mix(in srgb, var(--oc) 55%, var(--rule)); background: color-mix(in srgb, var(--oc) 6%, transparent); }
-  .pv-list li.partial .avatar { box-shadow: 0 0 0 2px var(--bgx, #fff), 0 0 0 4px #9ADBEA; }
+  .pv-list li.partial .avatar { box-shadow: none; }
   .pv-list li.partial .ring2 { margin: -6.4px; }
   .pv-list li.other .avatar { box-shadow: 0 0 0 2px var(--bgx, #fff), 0 0 0 3.5px var(--oc); }
   .pv-seg.x { background: repeating-linear-gradient(45deg, var(--pN) 0 6px, transparent 6px 10px); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--pN); }
@@ -2024,7 +2023,6 @@ function drawRevealed() {
       ring.setAttribute("cx", c.getAttribute("cx")); ring.setAttribute("cy", c.getAttribute("cy")); ring.setAttribute("r", R.toFixed(2));
       ring.setAttribute("class", "rev-ring" + (revealed(name) ? "" : " partial"));
       candLayer.appendChild(ring);
-      if (!revealed(name)) { const d2 = ring.cloneNode(); d2.setAttribute("r", (R + 3.6).toFixed(2)); d2.setAttribute("class", "rev-ring dots"); candLayer.appendChild(d2); }
     }
     const ni = [...NO_POSITION].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0])).findIndex(p => p[0] === name), nc = ni >= 0 ? seatEls["No public position|" + ni] : null;
     if (nc) {
@@ -2032,7 +2030,6 @@ function drawRevealed() {
       ring.setAttribute("cx", nc.getAttribute("cx")); ring.setAttribute("cy", nc.getAttribute("cy")); ring.setAttribute("r", R.toFixed(2));
       ring.setAttribute("class", "rev-ring" + (revealed(name) ? "" : " partial"));
       candLayer.appendChild(ring);
-      if (!revealed(name)) { const d2 = ring.cloneNode(); d2.setAttribute("r", (R + 3.6).toFixed(2)); d2.setAttribute("class", "rev-ring dots"); candLayer.appendChild(d2); }
     }
   });
 }
@@ -3497,8 +3494,8 @@ function shotChamberDraw() {
       if (nv) { g.save(); g.globalAlpha = .45; g.filter = "grayscale(1)"; }
       await P.face(name, stt, col, x, yy, R, 3.2);
       if (nv) g.restore();
-      if (v) { P.dot(x, yy, R + 4.5, null, v.how === "math" ? YEL : v.how === "partial" ? COLORS["Will not support"] : "#2e9e5b", 3.2);
-        if (v.how === "partial" && !P.measure) { g.save(); g.setLineDash([0.1, 6]); g.lineCap = "round"; P.dot(x, yy, R + 9.5, null, "#2e9e5b", 3.2); g.restore(); } }
+      if (v) { if (v.how === "partial" && !P.measure) { g.save(); g.setLineDash([0.1, 6]); g.lineCap = "round"; }
+        P.dot(x, yy, R + 4.5, null, v.how === "math" ? YEL : "#2e9e5b", 3.2); if (v.how === "partial" && !P.measure) g.restore(); }
       if (isWinner(name)) {
         const bx = x + R * .72, by = yy + R * .72;
         P.dot(bx, by, 11, "#1f9d55", T.BG, 3);
@@ -3518,7 +3515,7 @@ function shotChamberDraw() {
     const items = [["Confirmed vote", "#2e9e5b"]].concat(d.NS.length ? [["Didn't vote for Schumer, pick not known", "#2e9e5b", true]] : []).concat([["Mathematically confirmed Schumer", YEL]]), px = 14, gap = 26;
     const ws = items.map(([t]) => 22 + P.width(t, 400, px)), tot = ws.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
     let x = (W - tot) / 2;
-    items.forEach(([t, c, dash], i) => { P.dot(x + 7, y - 5, 6.5, null, dash ? COLORS["Will not support"] : c, 2.6); if (dash && !P.measure) { g.save(); g.setLineDash([0.1, 3.4]); g.lineCap = "round"; P.dot(x + 7, y - 5, 10, null, c, 2.2); g.restore(); } P.text(t, x + 22, y, { px, color: T.MUTED }); x += ws[i] + gap; });
+    items.forEach(([t, c, dash], i) => { if (dash && !P.measure) { g.save(); g.setLineDash([0.1, 3.4]); g.lineCap = "round"; } P.dot(x + 7, y - 5, 6.5, null, c, 2.6); if (dash && !P.measure) g.restore(); P.text(t, x + 22, y, { px, color: T.MUTED }); x += ws[i] + gap; });
     y += 30;
     const status = mathDone
       ? `All ${d.notS} senators who didn't vote for Schumer are known, so everyone else who voted is a mathematically confirmed Schumer vote.`
@@ -5550,7 +5547,7 @@ function pvChamber() {
       <text x="${x.toFixed(1)}" y="${(y + R * .32).toFixed(1)}" text-anchor="middle" font-size="${(R * .8).toFixed(1)}" font-weight="700" fill="${col}" style="display:none">${ini}</text>
       <image href="${encodeURI(photoFile(name, stt))}" x="${(x - R).toFixed(1)}" y="${(y - R).toFixed(1)}" width="${(2 * R).toFixed(1)}" height="${(2 * R).toFixed(1)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#pvc${i})" onerror="this.previousElementSibling.style.display='';this.remove()"/>
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R - 1.2).toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.6"/>
-      ${v ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R + 3.4).toFixed(1)}" fill="none" stroke="${v.how === "math" ? YEL : v.how === "partial" ? COLORS["Will not support"] : "#2e9e5b"}" stroke-width="2.6"/>${v.how === "partial" ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R + 7.4).toFixed(1)}" fill="none" stroke="#2e9e5b" stroke-width="2.4" stroke-dasharray="0.1 4.4" stroke-linecap="round"/>` : ""}` : ""}
+      ${v ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R + 3.4).toFixed(1)}" fill="none" stroke="${v.how === "math" ? YEL : "#2e9e5b"}" stroke-width="2.6"${v.how === "partial" ? ' stroke-dasharray="0.1 4.4" stroke-linecap="round"' : ""}/>` : ""}
       ${isWinner(name) ? `<g transform="translate(${(x + R * .72).toFixed(1)} ${(y + R * .72).toFixed(1)})"><circle r="8.5" fill="#1f9d55" stroke="var(--bgx, #fff)" stroke-width="2"/><path d="M-3.6 .2l2.4 2.5 5-5.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
     </g>`;
   });
@@ -5559,7 +5556,7 @@ function pvChamber() {
     (d.other ? `<span><i style="background:${PINK}"></i>Voted ${d.otherNames.join(", ")}</span>` : "") +
     (d.abst ? `<span><i style="background:${ABSTAIN_COLOR}"></i>Abstained</span>` : "") +
     `<span><i class="ring" style="border-color:#2e9e5b"></i>Confirmed vote</span>` +
-    (d.NS.length ? `<span><i class="ring" style="border-color:${COLORS["Will not support"]};outline:2px dotted #2e9e5b;outline-offset:1.5px"></i>Didn't vote for Schumer, pick not known</span>` : "") +
+    (d.NS.length ? `<span><i class="ring" style="border-color:#2e9e5b;border-style:dotted"></i>Didn't vote for Schumer, pick not known</span>` : "") +
     `<span><i class="ring" style="border-color:${YEL}"></i>Mathematically confirmed Schumer</span>` +
     `<span><i style="background:#B8BDC4;opacity:.55"></i>Did not vote</span>`;
   const status = mathDone
