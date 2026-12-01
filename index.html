@@ -133,6 +133,7 @@
     position: absolute; top: 0; left: 50%; transform: translateX(-50%);
     font-size: clamp(13px, 1.8vw, 17px); font-weight: 700; color: var(--marker); white-space: nowrap;
   }
+  .majority-foot { margin: 6px 0 0; text-align: center; font-size: 12px; color: var(--muted, #6b7280); }
   .majority-arrow {
     position: absolute; top: 36px; left: 50%; transform: translateX(-50%);
     width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
@@ -480,6 +481,27 @@
   .sim-card.s .big { color: var(--sS); } .sim-card.v .big { color: var(--sV); } .sim-card.t .big { color: var(--sT); }
   .sim-card.lead { border-color: currentColor; }
   .sim-card.s.lead { border-color: var(--sS); } .sim-card.v.lead { border-color: var(--sV); }
+  .sim-card { cursor: pointer; } .sim-card .sc-go { display: block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .tw { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: var(--bgx, #fff); }
+  .tw[hidden] { display: none; }
+  .tw-in { max-width: 900px; margin: 0 auto; padding: 22px 20px 60px; }
+  .tw-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .tw-back { font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); background: transparent; border: 1.5px solid var(--rule); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .tw-kicker { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .tw-title { font-size: 24px; text-align: center; margin: 18px 0 4px; }
+  .tw-now { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 12px 0 4px; font-weight: 800; }
+  .tw-when { width: 100%; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .tw-n { font-size: 18px; opacity: .75; } .tw-n.cur { opacity: 1; font-size: 22px; }
+  .tw-n.s { color: #2F6FD0; } .tw-n.t { color: #8a6fd1; } .tw-n.v { color: #0e8cab; }
+  .tw-note { text-align: center; font-size: 14px; line-height: 1.45; color: var(--muted); max-width: 640px; margin: 4px auto 10px; min-height: 2.9em; }
+  .tw-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+  .tw-step { font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: transparent; border: 1.5px solid var(--rule); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+  .tw-step:disabled { opacity: .4; cursor: default; }
+  .tw-pos { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tw-days { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+  .tw-day { font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); background: transparent; border: 1.5px solid var(--rule); border-radius: 999px; padding: 5px 10px; cursor: pointer; }
+  .tw-day.on { background: var(--ink); color: var(--bgx, #fff); }
+  .tw-tick { cursor: pointer; }
   .sim-median { text-align: center; font-size: 14.5px; margin: 16px auto 0; max-width: 640px; line-height: 1.5; }
   .sim-locks { max-width: 760px; margin: 14px auto 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-size: 13px; }
   .sim-locks[hidden] { display: none; }
@@ -983,7 +1005,18 @@
     </header>
     <hr>
     <section class="sim-head" id="simHead"></section>
-    <section class="sim-metric" id="simMetric" hidden><p class="sim-sub" id="simMetricTitle"></p><div class="trend" id="simMetricChart"></div></section>
+    <section class="tw" id="trendWin" hidden role="dialog" aria-modal="true" aria-labelledby="twTitle">
+      <div class="tw-in">
+        <div class="tw-top"><button type="button" class="tw-back" id="twBack">← Back to simulations</button><span class="tw-kicker">Show trend</span></div>
+        <h2 class="tw-title" id="twTitle"></h2>
+        <p class="sim-sub" id="twSub">Pick any check on the chart, step through them with the buttons or arrow keys, or click a red tick to jump to that news.</p>
+        <div id="twRead"></div>
+        <div class="tw-nav"><button type="button" class="tw-step" id="twPrev">‹ Earlier check</button><span class="tw-pos" id="twPos"></span><button type="button" class="tw-step" id="twNext">Later check ›</button></div>
+        <div class="trend" id="twChart"></div>
+        <p class="sim-sub" id="twTicks" style="margin-top:8px"></p>
+        <div class="tw-days" id="twDays"></div>
+      </div>
+    </section>
     <p class="sim-median" id="simMedian"></p>
     <div class="sim-locks" id="simLocks" hidden></div>
     <hr>
@@ -1031,10 +1064,11 @@
     <hr>
 
     <section class="bar-wrap" aria-label="Your predicted share of the caucus">
-      <div class="majority-label"><span class="wincheck" aria-hidden="true">✓</span>28 votes to become Majority Leader</div>
+      <div class="majority-label"><span class="wincheck" aria-hidden="true">✓</span>28 votes to become Majority Leader*</div>
       <div class="majority-arrow"></div>
       <div class="bar" id="pBar"><div class="majority-line"></div></div>
       <div class="legend" id="pLegend"></div>
+      <p class="majority-foot">*As of November 30th, 2026 at 7pm, see News for details.</p>
     </section>
 
     <hr>
@@ -1419,7 +1453,7 @@ const NEWS = [
     "Van Hollen sends Senate Democrats a memo laying out his vision for majority leader a day before the Dec. 1 vote. It covers caucus culture, how leaders are chosen, Senate operations, and the 2028 map.",
     "No change. A candidate's platform isn't a senator's vote, so nobody moves until they say so themselves.",
     [["Punchbowl News", "https://punchbowl.news/wp-content/uploads/Caucus-Memo-Organizing-to-Deliver-11-30-26.pdf"]]],
-  ["Nov. 30", "", "significant", "Murphy won't vote in the leader race",
+  ["Nov. 30", "7 PM", "significant", "Murphy won't vote in the leader race",
     "Sen. Chris Murphy's office says he remains focused on his rehabilitation and won't take part in tomorrow's election. It says he's making progress toward a full recovery and looks forward to returning in the new Congress.",
     "Moved from Unclear to No public position. He's out of the Dec. 1 vote itself.",
     [["Politico", "https://www.politico.com/live-updates/2026/11/30/congress/murphy-out-for-leadership-vote-01185572"]]],
@@ -4143,6 +4177,7 @@ const simBuild = (locks = {}) => {
 const simEl = id => document.getElementById(id);
 const simFmt = n => n.toLocaleString("en-US");
 const simPct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const simPct1 = (a, b) => b ? (100 * a / b).toFixed(1) : "0.0";   // one decimal, matching the trend charts
 let SIMV = null, simLocks = {}, simBase = null, simCur = null, simSort = "lean", simPick = null, simFilter = null;
 function simLabel(p) {
   const S = SIM_SETTINGS, m = Math.max(p, 1 - p), side = p > .5 ? "Schumer" : "Van Hollen";
@@ -4158,11 +4193,11 @@ function simPaint() {
   const st = simCur, R = SIM.N_RUNS, locked = Object.keys(simLocks).length > 0;
   // Headline
   const lead = st.sWin >= st.vWin ? "s" : "v";
-  const card = (cls, big, lbl, n, av) => `<div class="sim-card ${cls}${cls === lead ? " lead" : ""}" data-metric="${cls}" role="button" tabindex="0"><div class="sc-av">${av}</div><span class="big">${big}</span><span class="lbl">${lbl}</span><span class="n">${n}</span></div>`;
+  const card = (cls, big, lbl, n, av) => `<div class="sim-card ${cls}${cls === lead ? " lead" : ""}" data-metric="${cls}" role="button" tabindex="0"><div class="sc-av">${av}</div><span class="big">${big}</span><span class="lbl">${lbl}</span><span class="n">${n}</span><span class="sc-go">Show trend ›</span></div>`;
   simEl("simHead").innerHTML = st.kept ? [
-    card("s", simPct(st.sWin, st.kept) + "%", `Schumer reaches ${NEEDED}`, `${simFmt(st.sWin)} of ${simFmt(st.kept)} runs`, avatar("Chuck Schumer", "NY", "#03045E", 46)),
-    card("t", simPct(st.tie, st.kept) + "%", "Chance of a tie", `${VOTING} of ${TOTAL} Democratic Senators will vote.`, `<span class="avatar" style="--av:#8a6fd1;--sz:46px"><span class="av-ini" style="visibility:visible">${VOTING}</span></span>`),
-    card("v", simPct(st.vWin, st.kept) + "%", `Van Hollen reaches ${NEEDED}`, `${simFmt(st.vWin)} of ${simFmt(st.kept)} runs`, avatar("Chris Van Hollen", "MD", "#06566B", 46)),
+    card("s", simPct1(st.sWin, st.kept) + "%", `Schumer reaches ${NEEDED}`, `${simFmt(st.sWin)} of ${simFmt(st.kept)} runs`, avatar("Chuck Schumer", "NY", "#03045E", 46)),
+    card("t", simPct1(st.tie, st.kept) + "%", "Chance of a tie", `${VOTING} of ${TOTAL} Democratic Senators will vote.`, `<span class="avatar" style="--av:#8a6fd1;--sz:46px"><span class="av-ini" style="visibility:visible">${VOTING}</span></span>`),
+    card("v", simPct1(st.vWin, st.kept) + "%", `Van Hollen reaches ${NEEDED}`, `${simFmt(st.vWin)} of ${simFmt(st.kept)} runs`, avatar("Chris Van Hollen", "MD", "#06566B", 46)),
   ].join("") : `<p class="sim-sub" style="grid-column:1/-1">None of the ${simFmt(R)} runs match every lock you set. Remove one to see results.</p>`;
   simEl("simMedian").innerHTML = st.kept ? `In the middle run, Schumer gets <b>${st.med} votes</b> to Van Hollen's <b>${VOTING - st.med}</b>. Most runs (the middle 80%) land between <b>${st.lo} and ${st.hi}</b> for Schumer. That's a <b style="color:#2F6FD0">${(100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1)}%</b> chance for Schumer and <b style="color:#0e8cab">${(100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1)}%</b> for Van Hollen.` +
     (locked ? `<br><span style="color:var(--muted)">All ${simFmt(R)} runs redone as if your locked senators had endorsed on the record. Everyone else keeps their own odds.</span>` : "") : "";
@@ -4255,20 +4290,59 @@ const SIM_METRICS = {
   t: { title: "Chance of a tie", line: { v: p => p[6], c: "#8a6fd1", tag: p => p[6].toFixed(1) + "%" }, o: { yMin: 0, yMax: 10, step: 2, fmt: v => v + "%", ref: 0, refLabel: "", noPics: true } },
   v: { title: "Van Hollen reaches 28", line: { v: p => p[5], c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => p[5].toFixed(1) + "%" }, o: { yMin: 0, yMax: 100, step: 25, fmt: v => v + "%", ref: 50, refLabel: "50%" } },
 };
-let simMetricOpen = null;
-// Click a stat card to see that number from the first check to the vote
-function simShowMetric(key) {
-  const box = simEl("simMetric");
-  if (simMetricOpen === key) { box.hidden = true; simMetricOpen = null; return; }
-  simMetricOpen = key;
-  const M = SIM_METRICS[key];
-  box.hidden = false;
-  simEl("simMetricTitle").textContent = `${M.title}, from the first check to the vote`;
-  const pts = SIM_HISTORY.filter(p => simStamp(p[0]) != null);
-  simDrawTrend("simMetricChart", pts.map(p => ({ p, t: simStamp(p[0]) })), simStamp(pts[0][0]), simStamp("Dec. 1, 9:30 AM"), { ...M.o, lines: [M.line] });
+// Stat card -> "Show trend" window: a full-page panel with every check, news ticks, and a day strip
+let twKey = null, twPts = [], twIdx = 0;
+const TW_NEWS = NEWS.filter(n => n[1]).map(n => ({ t: simStamp(`${n[0]}, ${n[1]}`), day: n[0], time: n[1], head: n[3] })).filter(n => n.t != null);
+function twMarks(X, Y, base) {
+  const t0 = simStamp(twPts[0][0]), t1 = simStamp(twPts[twPts.length - 1][0]), x0 = X(simStamp(twPts[twIdx][0])).toFixed(1);
+  let s = `<line x1="${x0}" x2="${x0}" y1="14" y2="${base}" stroke="var(--ink)" stroke-width="1.5" opacity=".6"/>`;
+  TW_NEWS.forEach(n => { if (n.t < t0 || n.t > t1) return; const x = X(n.t).toFixed(1);
+    s += `<g class="tw-tick"><title>${n.day}, ${n.time}: ${n.head}</title><line x1="${x}" x2="${x}" y1="${base}" y2="${base + 8}" stroke="#b8466f" stroke-width="3" stroke-linecap="round"/></g>`; });
+  return s;
 }
-simEl("simHead").addEventListener("click", e => { const c = e.target.closest("[data-metric]"); if (c) simShowMetric(c.dataset.metric); });
-simEl("simHead").addEventListener("keydown", e => { const c = e.target.closest("[data-metric]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); simShowMetric(c.dataset.metric); } });
+function twRender() {
+  const M = SIM_METRICS[twKey], pts = twPts, i = twIdx, p = pts[i];
+  const t0 = simStamp(pts[0][0]), tEnd = simStamp("Dec. 1, 9:30 AM");
+  simEl("twTitle").textContent = `${M.title}, day by day`;
+  const inRange = TW_NEWS.filter(n => n.t >= t0 && n.t <= tEnd).length;
+  simEl("twTicks").textContent = `${inRange} news events are marked in red on the chart. Click one to jump to that check.`;
+  simEl("twRead").innerHTML = `<div class="tw-now"><span class="tw-when">${p[0]}</span>` +
+    `<span class="tw-n s${twKey === "s" ? " cur" : ""}">Schumer ${p[4].toFixed(1)}%</span>` +
+    `<span class="tw-n t${twKey === "t" ? " cur" : ""}">Tie ${p[6].toFixed(1)}%</span>` +
+    `<span class="tw-n v${twKey === "v" ? " cur" : ""}">Van Hollen ${p[5].toFixed(1)}%</span></div>` +
+    `<p class="tw-note">${p[7] || "No change in public positions."}</p>`;
+  simEl("twPrev").disabled = i === 0; simEl("twNext").disabled = i === pts.length - 1;
+  simEl("twPos").textContent = `Check ${i + 1} of ${pts.length}`;
+  const days = [];
+  pts.forEach((q, j) => { const d = Math.floor(simStamp(q[0]) / 24), last = days[days.length - 1];
+    if (last && last.d === d) last.j = j; else days.push({ d, j, label: q[0].split(",")[0] }); });
+  simEl("twDays").innerHTML = days.map(g => `<button type="button" class="tw-day${Math.floor(simStamp(p[0]) / 24) === g.d ? " on" : ""}" data-i="${g.j}">${g.label}</button>`).join("");
+  simDrawTrend("twChart", pts.map(q => ({ p: q, t: simStamp(q[0]) })), t0, tEnd,
+    { ...M.o, lines: [M.line], marks: twMarks, onPick: j => { twIdx = j; twRender(); } });
+}
+function openTrend(key) {
+  twKey = key; twPts = SIM_HISTORY.filter(q => simStamp(q[0]) != null); twIdx = twPts.length - 1;
+  simEl("trendWin").hidden = false; twRender(); simEl("twBack").focus();
+}
+function closeTrend() {
+  const w = simEl("trendWin"); if (w.hidden) return;
+  w.hidden = true; const c = document.querySelector(`#simHead [data-metric="${twKey}"]`); twKey = null; if (c) c.focus();
+}
+function twStep(d) { twIdx = Math.max(0, Math.min(twPts.length - 1, twIdx + d)); twRender(); }
+simEl("trendWin").addEventListener("click", e => {
+  if (e.target.closest("#twBack")) return closeTrend();
+  if (e.target.closest("#twPrev")) return twStep(-1);
+  if (e.target.closest("#twNext")) return twStep(1);
+  const d = e.target.closest(".tw-day"); if (d) { twIdx = +d.dataset.i; twRender(); }
+});
+document.addEventListener("keydown", e => {
+  if (twKey == null || simEl("trendWin").hidden) return;
+  if (e.key === "Escape") closeTrend(); else if (e.key === "ArrowLeft") twStep(-1); else if (e.key === "ArrowRight") twStep(1);
+});
+let twRsz = null;
+window.addEventListener("resize", () => { clearTimeout(twRsz); twRsz = setTimeout(() => { if (twKey != null && !simEl("trendWin").hidden) twRender(); }, 150); });
+simEl("simHead").addEventListener("click", e => { const c = e.target.closest("[data-metric]"); if (c) openTrend(c.dataset.metric); });
+simEl("simHead").addEventListener("keydown", e => { const c = e.target.closest("[data-metric]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openTrend(c.dataset.metric); } });
 function simDrawTrend(id, pts, t0, tEnd, o) {
   const el = simEl(id), narrowW = el.clientWidth > 0 && el.clientWidth < 560;
   const W = Math.max(300, Math.round(el.clientWidth) || 760), H = narrowW ? 230 : 270, L = narrowW ? 34 : 40, R = narrowW ? 62 : 70, T = 14, B = 30;
@@ -4321,7 +4395,7 @@ function simDrawTrend(id, pts, t0, tEnd, o) {
     const t = t0 + ((e.clientX - b.left) * W / b.width - L) * (tEnd - t0) / (W - L - R);
     let bi = 0, bd = Infinity; pts.forEach((q, i) => { const d = Math.abs(q.t - t); if (d < bd) { bd = d; bi = i; } }); return bi; };
   let active = false;
-  svg.addEventListener("pointerdown", e => { active = true; show(near(e)); });
+  svg.addEventListener("pointerdown", e => { active = true; show(near(e)); if (o.onPick) o.onPick(near(e)); });
   svg.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || active) show(near(e)); });
   ["pointerup", "pointercancel"].forEach(ev => svg.addEventListener(ev, e => { if (e.pointerType !== "mouse") active = true; }));   // touch: stays put after lifting
   svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { active = false; hide(); } });
@@ -4671,6 +4745,7 @@ function setView(v) {
   document.getElementById("viewHistory").hidden = v !== "history";
   document.getElementById("viewNews").hidden = v !== "news";
   document.getElementById("viewSims").hidden = v !== "sims";
+  document.getElementById("trendWin").hidden = true;
   shotBtn.hidden = v === "news";
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === v)));
   pinned = null; hideTip();
