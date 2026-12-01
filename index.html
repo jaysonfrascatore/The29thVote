@@ -3572,7 +3572,7 @@ function shotPersonDraw(name) {
     let bx = tx; bx += P.pill(L(p.cat), bx, y + 92, COLORS[p.cat] || "#B8BDC4", { px: 14 }) + 8; P.pill(lab, bx, y + 92, SIM_GC[lab] || "#a58ae0", { px: 14 });
     // stat boxes
     const bw2 = 170, bh2 = 100, sx = W - PAD - 2 * bw2 - 14;
-    [[last.s, "now"], [firstP.s, `on ${firstP[0].split(",")[0]}`]].forEach(([s, when], i) => {
+    [[last.s, last[8] === "result" ? "in the vote" : "now"], [firstP.s, `on ${firstP[0].split(",")[0]}`]].forEach(([s, when], i) => {
       const x = sx + i * (bw2 + 14), [v, who, c] = lean(s);
       P.rr(x, y + 16, bw2, bh2, 12, T.BG, T.RULE, 1.5);
       P.text(v, x + bw2 / 2, y + 66, { w: 800, px: 36, color: i ? T.MUTED : c, align: "center" });
@@ -3590,7 +3590,7 @@ function shotPersonDraw(name) {
         P.text("↓ Van Hollen", x1 + 10, Y(0) - 22, { w: 800, px: 14, color: T.dark ? "#3cc3e2" : "#0e8cab" });
       },
       lines: [{ v: q => Math.round(1000 * q.s) / 10, split: [50, "#2F6FD0", "#12A6CC"], c: "#2F6FD0", who: [name, p.st, color],
-                tag: q => Math.round(100 * q.s) === 50 ? "50% each side" : q.s >= .5 ? `${pct(q.s)} Schumer` : `${pct(1 - q.s)} Van Hollen` }],
+                tag: q => q[8] === "result" ? `100% ${q.s >= .5 ? "Schumer" : "Van Hollen"}` : Math.round(100 * q.s) === 50 ? "50% each side" : q.s >= .5 ? `${pct(q.s)} Schumer` : `${pct(1 - q.s)} Van Hollen` }],
       marks: (X, Y, base) => events.filter(v => v.e[2].length && !v.own).forEach(v => {
         const to = v.e[2][0][3] === "Opposing Schumer" ? "Will not support" : v.e[2][0][3];
         P.dot(X(v.t), base - 7, 5, SP_TO_C[to] || "#8a8f96", T.BG, 1.5);
@@ -5127,6 +5127,13 @@ function spSeries(name) {
     const q = r.slice(); q.s = share(cat); q.cat = cat; q.who = name;
     return { p: q, t };
   });
+  // After the vote, a senator who revealed a Schumer or Van Hollen ballot (CONFIRMED_VOTES) gets one last point at the
+  // vote time, at 100% for that side. The 11,111 runs stay frozen. Abstentions and votes for someone else get no extra point.
+  const cv = simResultOn() && typeof CONFIRMED_VOTES !== "undefined" ? CONFIRMED_VOTES[name] : null;
+  if (cv && typeof cv[0] === "number" && pts.length) {
+    const q = simResultPt(); q.s = cv[0]; q.cat = cat; q.who = name;
+    pts.push({ p: q, t: simStamp(LEADER_RESULT.when) });
+  }
   // events: every move on the tracker, with what it did to the race and to this senator
   const byLabel = {}; rows.forEach((r, i) => byLabel[r[0]] = i);
   const events = hist.map(({ e, t }) => {
@@ -5139,6 +5146,17 @@ function spSeries(name) {
   return { p, pts, events };
 }
 function spTip(q) {
+  if (q[8] === "result") {
+    const r = simResultTally(), first = q.who.split(" ").slice(-1)[0], cv = CONFIRMED_VOTES[q.who] || [], sw = q.s >= .5;
+    const why = String(cv[1] || "").replace(/<[^>]+>/g, "");
+    return `<b>${q[0]} \u00b7 Final vote</b>
+    <div class="tt-sub" style="margin:4px 0 2px">${first}'s vote \u00b7 confirmed</div>
+    <div class="tt-row"><i style="background:${sw ? "#2F6FD0" : "#12A6CC"}"></i>Voted ${sw ? "Schumer" : "Van Hollen"}<span>100%</span><span></span></div>
+    <div class="tt-sub" style="margin:6px 0 2px">The race</div>
+    <div class="tt-row"><i style="background:#2F6FD0"></i>Schumer<span>${r.schumerWon ? r.win : r.lose} votes</span><span></span></div>
+    <div class="tt-row"><i style="background:#12A6CC"></i>Van Hollen<span>${r.schumerWon ? r.lose : r.win} votes</span><span></span></div>
+    ${why ? `<div class="tt-note">${why}</div>` : ""}`;
+  }
   const w = simWin(q), note = q[7] || "", sh = Math.round(1000 * q.s) / 10, first = q.who.split(" ").slice(-1)[0];
   return `<b>${q[0]}</b>
     <div class="tt-sub" style="margin:4px 0 2px">${first}'s vote · ${L(q.cat)}</div>
@@ -5203,7 +5221,7 @@ function spOpen(name) {
         <div class="sp-st">${elect ? "Senator-elect, " : ""}${STATE_NAMES[p.st] || p.st}</div>
         <div class="sp-badges"><span style="--c:${COLORS[p.cat] || "#B8BDC4"}">${L(p.cat)}</span><span style="--c:${SIM_GC[lab]}">${lab}</span></div>
         <div class="sp-stats">
-          <div><b style="color:${nowC}">${nowV}</b><span>${nowWho} now</span></div>
+          <div><b style="color:${nowC}">${nowV}</b><span>${nowWho} ${last[8] === "result" ? "in the vote" : "now"}</span></div>
           <div><b style="color:var(--muted)">${firstV}</b><span>${firstWho} on ${firstP[0].split(",")[0]}</span></div>
         </div>
         <div class="sp-bio">${bio}</div>
@@ -5217,7 +5235,8 @@ function spOpen(name) {
 let spMode = "trend", spState = null, spAll = null;
 // Every caucus member's line, for the Comparison view (built once per page load)
 function spAllSeries() {
-  if (!spAll) spAll = SIM.roster.map((r, i) => ({ r, i, pts: spSeries(r.name).pts, now: r.fixed != null ? r.fixed : simBase.per[i] / simBase.kept }));
+  if (!spAll) spAll = SIM.roster.map((r, i) => { const pts = spSeries(r.name).pts, end = pts.length ? pts[pts.length - 1].p : null;
+    return { r, i, pts, now: r.fixed != null ? r.fixed : end && end[8] === "result" ? end.s : simBase.per[i] / simBase.kept }; });
   return spAll;
 }
 function spDraw() {
@@ -5234,7 +5253,7 @@ function spDraw() {
       `<text x="${x1 + 8}" y="${Y(0) - 18}" style="fill:#0e8cab;font-weight:800">↓ Van Hollen</text>` +
       (cmp ? all.filter(a => a.r.name !== name).map(a => `<path d="${a.pts.map((q, k) => (k ? "L" : "M") + X(q.t).toFixed(1) + " " + Y(100 * q.p.s).toFixed(1)).join("")}" fill="none" stroke="var(--muted)" stroke-width="1.4" opacity=".22"/>`).join("") : ""),
     lines: [{ v: q => Math.round(1000 * q.s) / 10, split: [50, "#2F6FD0", "#12A6CC"], c: "#2F6FD0", who: [name, p.st, color],
-              tag: q => q.s >= .5 ? `${(100 * q.s).toFixed(1)}% Schumer` : `${(100 * (1 - q.s)).toFixed(1)}% Van Hollen` }],
+              tag: q => q[8] === "result" ? `100% ${q.s >= .5 ? "Schumer" : "Van Hollen"}` : q.s >= .5 ? `${(100 * q.s).toFixed(1)}% Schumer` : `${(100 * (1 - q.s)).toFixed(1)}% Van Hollen` }],
     marks: (X, Y, base) => events.filter(v => v.e[2].length).map(v => {
       if (v.own || cmp) return "";
       const to = v.e[2][0][3] === "Opposing Schumer" ? "Will not support" : v.e[2][0][3];
