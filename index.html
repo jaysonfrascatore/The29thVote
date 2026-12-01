@@ -311,8 +311,12 @@
   }
   .cand-icon { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px dashed #2e9e5b; vertical-align: -2px; margin-right: 6px; box-sizing: border-box; }
   .lg-cand .cand-icon { width: 14px; height: 14px; margin-right: 0; }
+  .srow.rev.partial > .avatar { box-shadow: none; outline: 2px dashed #2e9e5b; outline-offset: 2px; }
   .srow.rev > .avatar { box-shadow: 0 0 0 2px var(--bgx, #fff), 0 0 0 3.5px #2e9e5b; }
   .rev-ring { fill: none; stroke: #2e9e5b; stroke-width: 1.8; pointer-events: none; }
+  .rev-ring.partial { stroke-dasharray: 4 3; }
+  .rev-icon.partial { border-style: dashed; }
+  li.revealed.partial .ndot { box-shadow: none; outline: 1.5px dashed #2e9e5b; outline-offset: 1.5px; }
   .rev-icon { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1.8px solid #2e9e5b; box-sizing: border-box; }
   li.revealed .ndot { box-shadow: 0 0 0 1.5px var(--bgx, #fff), 0 0 0 3px #2e9e5b; }
   html.dark li.revealed .ndot { box-shadow: 0 0 0 1.5px #111418, 0 0 0 3px #2e9e5b; }
@@ -507,7 +511,7 @@
   .pv-hero .avatar { margin: 0 auto 10px; }
   .pv-hero h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
   .pv-score { display: flex; justify-content: center; align-items: baseline; gap: 14px; margin: 10px 0 4px; font-weight: 800; font-size: 54px; line-height: 1; letter-spacing: -.02em; }
-  .pv-score .s { color: var(--pS); } .pv-score .v { color: var(--pV); } .pv-score .o { color: #FF499E; } .pv-score .ab { color: #6b7280; } html.dark .pv-score .ab { color: #9aa1ab; }
+  .pv-score .s { color: var(--pS); } .pv-score .v { color: var(--pV); } .pv-score .o { color: #FF499E; } .pv-score .ab { color: #ff6b35; }
   .pv-callout a { color: inherit; text-underline-offset: 2px; }
   .pv-callout { max-width: 560px; margin: 12px auto 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; font-weight: 600;
     background: color-mix(in srgb, #FF499E 9%, transparent); border: 1.5px solid color-mix(in srgb, #FF499E 55%, transparent); color: var(--ink); } .pv-score .dash { color: var(--muted); font-weight: 500; font-size: 40px; }
@@ -542,8 +546,9 @@
   .pv-ch-sub { font: 500 20px/1 "Inter", system-ui, sans-serif; fill: var(--muted); }
   .pv-ch-key i.ring { background: transparent; border: 2.5px solid; border-radius: 50%; box-sizing: border-box; }
   .pv-seg.o { background: #FF499E; color: #3a0a20; }
-  .pv-seg.a { background: #6b7280; color: #fff; }
+  .pv-seg.a { background: #ff6b35; color: #3a1405; }
   .pv-list li.other { border-color: color-mix(in srgb, var(--oc) 55%, var(--rule)); background: color-mix(in srgb, var(--oc) 6%, transparent); }
+  .pv-list li.partial .avatar { box-shadow: none; outline: 2px dashed #2e9e5b; outline-offset: 2px; }
   .pv-list li.other .avatar { box-shadow: 0 0 0 2px var(--bgx, #fff), 0 0 0 3.5px var(--oc); }
   .pv-seg.x { background: repeating-linear-gradient(45deg, var(--pN) 0 6px, transparent 6px 10px); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--pN); }
   .pv-mark { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px dashed var(--ink); opacity: .55; pointer-events: none; }
@@ -1334,7 +1339,7 @@ const SENATORS = {
   ],
   // Against Schumer, but haven't said who they'd back instead
   "Will not support": [
-    ["Juliana Stratton", "IL", "Said through a spokesperson she won't support Schumer.", true],
+    ["Juliana Stratton", "IL", "<a href='https://x.com/JulianaStratton/status/2127810327777562773' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Said on X</a> after the Dec. 1 vote that she didn't vote for Schumer, but didn't say whether she voted for Van Hollen.", true],
     ["Josh Turek", "IA", "Voted for Tammy Duckworth for majority leader in the Dec. 1 secret ballot, not Schumer or Van Hollen, <a href='https://x.com/avanidkalra/status/2127801948984238149' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Avani Kalra reported on X</a>. He had committed to voting for someone from the Midwest, <a href='https://x.com/sarahnferris/status/2127802355668422757' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Sarah Ferris reported on X</a>.", true],
   ],
 };
@@ -1376,8 +1381,12 @@ const CONFIRMED_VOTES = {
   "Peter Welch": [0, "Confirmed he voted for Van Hollen, <a href='https://x.com/igorbobic/status/2127795014734594443' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>.", null],
   "Josh Turek": ["Tammy Duckworth", "Voted for neither candidate. He cast his ballot for Sen. Tammy Duckworth for majority leader, <a href='https://x.com/avanidkalra/status/2127801948984238149' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Avani Kalra reported on X</a>. He had committed to voting for someone from the Midwest, <a href='https://x.com/sarahnferris/status/2127802355668422757' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Sarah Ferris reported on X</a>.", null],
 };
+// Senators who said after the vote that they did NOT vote for Schumer, without saying who they did vote for. [what they said, [outlet, link]]
+const NOT_SCHUMER_VOTES = {
+  "Juliana Stratton": ["<a href='https://x.com/JulianaStratton/status/2127810327777562773' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Said on X</a> she didn't vote for Schumer, but didn't say whether she voted for Van Hollen.", null],
+};
 const OTHER_VOTE_COLOR = "#FF499E";   // votes for someone other than Schumer or Van Hollen
-const ABSTAIN_COLOR = "#6b7280";   // senators who abstained in the leader vote
+const ABSTAIN_COLOR = "#ff6b35";   // senators who abstained in the leader vote
 const MATH_CONFIRMED_COLOR = "#fdc921";   // ring for senators who must have voted Schumer once every other ballot is accounted for
 const OTHER_VOTE_NOTE = "Josh Turek <a href='https://x.com/avanidkalra/status/2127801948984238149' target='_blank' rel='noopener' onclick='event.stopPropagation()'>told reporters</a> that he voted for Tammy Duckworth for Senate Majority Leader. This is an unexpected move and was never a part of the simulations leading up to the vote.";
 // Each move: [name, moved FROM, moved TO]. Listed in the order they happened; the page animates them one at a time.
@@ -1502,7 +1511,7 @@ const CANDIDATES = [
 // a race called, someone announcing, a wave of support, big reported support or rumors, someone reaching 29, a vote date change)
 // NEWS_UPDATED = the check (short form, like LAST_MOVE) that last added a NEWS entry. When it matches the latest check
 // (LAST_UPDATED), the News light at the top of the page is green; otherwise it's orange.
-const NEWS_UPDATED = "Dec. 1, 1:45 PM";
+const NEWS_UPDATED = "Dec. 1, 2 PM";
 const NEWS = [
   ["Nov. 3", "", "significant", "Democrats win back the Senate majority",
     "Democrats flip enough seats on election night to take control of the Senate. Schumer calls it a \"generational remake\" of the chamber, and the question of whether he stays on as leader takes off right away.",
@@ -1661,6 +1670,10 @@ const NEWS = [
     "Sen. Jon Ossoff abstained in the leader vote and didn't vote for anyone. ABC News, citing the AP, reported that six senators didn't vote for either candidate, either abstaining or not being present.",
     "Ossoff stays in Unclear, since he backed neither candidate, and now has a green ring for revealing his vote. He's one of the ballots outside the 38-12 tally on the Post-Vote Analysis tab.",
     [["Siobhan Hughes (X)", "https://x.com/siobhanehughes/status/2127822707022852398"], ["ABC News", "https://abc7news.com/post/chuck-schumer-faces-chris-van-hollen-senate-democratic-leadership-vote/20106049/"]]],
+  ["Dec. 1", "2 PM", "no movement", "Stratton says she didn't vote for Schumer",
+    "Sen.-elect Juliana Stratton of Illinois said on X that she didn't vote for Schumer, but didn't say whether she voted for Van Hollen.",
+    "Stratton stays in Opposing Schumer, with a dashed green ring for partly revealing her vote. She counts toward the senators known not to have voted for Schumer.",
+    [["Juliana Stratton (X)", "https://x.com/JulianaStratton/status/2127810327777562773"]]],
 ];
 /* ======================================================================== */
 
@@ -1747,7 +1760,8 @@ CATS.forEach(cat => {
 document.getElementById("legend").innerHTML = CATS.map(cat =>
   `<span><i class="chip${cat === "No public position" ? " c-none" : ""}" style="background:${COLORS[cat]}"></i><span>${L(cat)} (<span class="rv" data-lg="${cat}">${counts[cat]}</span>)</span></span>`).join("")
   + (typeof CANDIDATES !== "undefined" && CANDIDATES.length ? `<span class="lg-cand"><i class="cand-icon"></i><span>Running for leader</span></span>` : "")
-  + (typeof CONFIRMED_VOTES !== "undefined" && Object.keys(CONFIRMED_VOTES).length ? `<span class="lg-cand"><i class="rev-icon"></i><span>Revealed their vote after the ballot</span></span>` : "");
+  + (typeof CONFIRMED_VOTES !== "undefined" && Object.keys(CONFIRMED_VOTES).length ? `<span class="lg-cand"><i class="rev-icon"></i><span>Revealed their vote after the ballot</span></span>` : "")
+  + (typeof NOT_SCHUMER_VOTES !== "undefined" && Object.keys(NOT_SCHUMER_VOTES).length ? `<span class="lg-cand"><i class="rev-icon partial"></i><span>Said they didn't vote for Schumer</span></span>` : "");
 
 /* ---------- Counts that roll up or down as the marbles land ---------- */
 function rollTo(el, text, dir, animate) {
@@ -1990,13 +2004,13 @@ function assignNames() {
 function drawRevealed() {
   if (typeof CONFIRMED_VOTES === "undefined") return;
   const R = 0.066 * SCALE + 3;
-  Object.keys(CONFIRMED_VOTES).forEach(name => {
+  Object.keys(CONFIRMED_VOTES).concat(typeof NOT_SCHUMER_VOTES !== "undefined" ? Object.keys(NOT_SCHUMER_VOTES) : []).forEach(name => {
     for (const cat of Object.keys(SENATORS)) {
       const idx = SENATORS[cat].findIndex(p => p[0] === name); if (idx < 0) continue;
       const c = seatEls[cat + "|" + idx]; if (!c || candFor(name)) continue;
       const ring = document.createElementNS(NS, "circle");
       ring.setAttribute("cx", c.getAttribute("cx")); ring.setAttribute("cy", c.getAttribute("cy")); ring.setAttribute("r", R.toFixed(2));
-      ring.setAttribute("class", "rev-ring");
+      ring.setAttribute("class", "rev-ring" + (revealed(name) ? "" : " partial"));
       candLayer.appendChild(ring);
     }
   });
@@ -2424,7 +2438,7 @@ if (soundBtn) {
 const lists = document.getElementById("lists");
 const li = (cat, idx) => {
   const p = SENATORS[cat][idx];
-  return `<li data-cat="${cat}" data-idx="${idx}"${revealed(p[0]) ? ' class="revealed" title="Revealed their vote after the ballot"' : ""}><i class="ndot" style="background:${COLORS[cat]}"></i>${p[0]} (${p[1]})${p[3] ? "*" : ""}${winTick(p[0])}</li>`;
+  return `<li data-cat="${cat}" data-idx="${idx}"${revealed(p[0]) ? ' class="revealed" title="Revealed their vote after the ballot"' : revealedPartly(p[0]) ? ' class="revealed partial" title="Said after the ballot they didn\'t vote for Schumer"' : ""}><i class="ndot" style="background:${COLORS[cat]}"></i>${p[0]} (${p[1]})${p[3] ? "*" : ""}${winTick(p[0])}</li>`;
 };
 const half = Math.ceil(counts["Unclear"] / 2);
 lists.innerHTML = `
@@ -2487,11 +2501,12 @@ function tallyParts() {   // [count, label, color] for every group in the final 
   const abst = cv.filter(v => v[0] === null).length;
   return [[sw ? a : b, "Schumer", "#2F6FD0"], [sw ? b : a, "Van Hollen", "#12A6CC"]]
     .concat(Object.entries(others).map(([n, c]) => [c, n.split(" ").slice(-1)[0], typeof OTHER_VOTE_COLOR !== "undefined" ? OTHER_VOTE_COLOR : "#FF499E"]))
-    .concat(abst ? [[abst, "Abstained", typeof ABSTAIN_COLOR !== "undefined" ? ABSTAIN_COLOR : "#6b7280"]] : []);
+    .concat(abst ? [[abst, "Abstained", typeof ABSTAIN_COLOR !== "undefined" ? ABSTAIN_COLOR : "#ff6b35"]] : []);
 }
 function tallyText() { return tallyParts().map(p => p[0]).join("\u2013"); }
 function tallyHTML() { return tallyParts().map(p => `<span style="color:${p[2]}">${p[0]}</span>`).join("\u2013"); }
 function winTitle() { return `Elected Senate Majority Leader, ${tallyText()} (${LEADER_RESULT.when})`; }
+function revealedPartly(name) { return typeof NOT_SCHUMER_VOTES !== "undefined" && !!NOT_SCHUMER_VOTES[name]; }
 function revealed(name) { return typeof CONFIRMED_VOTES !== "undefined" && !!CONFIRMED_VOTES[name]; }
 function winTick(name) { return isWinner(name) ? `<span class="win-tick" title="${winTitle()}" aria-label="${winTitle()}">${winSvg()}</span>` : ""; }
 function avatar(name, st, color, size) {
@@ -2510,7 +2525,7 @@ function showTip(cat, idx, x, y) {
     <div class="t-name">${p[0]} (${p[1]})${p[3] ? " <span style='font-weight:400;color:#8c949e;font-size:12px'>Senator-elect</span>" : ""}</div>
     <div class="t-cat" style="color:${TEXT_COLORS[cat]}">${L(cat)}</div></div></div>
     ${isWinner(p[0]) ? `<div class="t-cand won">${winTick(p[0])}${winTitle()}</div>` : candFor(p[0]) ? `<div class="t-cand"><i class="cand-icon"></i>Running for Senate majority leader</div>` : ""}
-    ${revealed(p[0]) ? `<div class="t-rev"><i class="rev-icon"></i>Revealed their vote after the Dec. 1 ballot</div>` : ""}
+    ${revealed(p[0]) ? `<div class="t-rev"><i class="rev-icon"></i>Revealed their vote after the Dec. 1 ballot</div>` : revealedPartly(p[0]) ? `<div class="t-rev"><i class="rev-icon partial"></i>Said after the Dec. 1 ballot they didn't vote for Schumer</div>` : ""}
     <div class="t-note">${p[2]}</div>
     ${callRow(p[0], !!p[3])}`;
   tip.classList.add("show");
@@ -3421,7 +3436,7 @@ function shotAnalysisDraw() {
     P.text("Senators who've said how they voted", cx, y, { w: 800, px: 24, align: "center" }); y += 40;
     const groups = [[`Voted Schumer · ${d.S}`, "#2F6FD0", d.cvS, "Anyone who hasn't said otherwise is counted as a Schumer vote."],
       [`Voted Van Hollen · ${d.cvV.length} of ${d.V}`, "#12A6CC", d.cvV, ""],
-      [`Voted for neither · ${d.CVo.length}`, PINK, d.CVo, ""], [`Abstained · ${d.abst}`, ABSTAIN_COLOR, d.CVa, ""]].filter(gp => gp[2].length);
+      [`Other non-Schumer · ${d.CVo.length + d.CVa.length + d.NS.length}`, PINK, d.CVo.concat(d.CVa, d.NS.map(([n]) => [n, ["NS"]])), `${d.notSKnown} of the ${d.notS} senators who didn't vote for Schumer are known.`]].filter(gp => gp[2].length);
     const cw = (W - 2 * PAD - (groups.length - 1) * 24) / groups.length, rowH = 44;
     const findSt = n => { for (const c of Object.keys(SENATORS)) { const x = SENATORS[c].find(q => q[0] === n); if (x) return x[1]; } return ""; };
     let yMax = y;
@@ -3432,9 +3447,9 @@ function shotAnalysisDraw() {
       if (note) yy = P.para(note, x, yy + 14, cw, { px: 13, lh: 18, color: T.MUTED }) - 2;
       yy += 8;
       for (const [n, [side]] of rows) { const s2 = findSt(n);
-        await P.face(n, s2, side === null ? ABSTAIN_COLOR : typeof side !== "number" ? PINK : side ? "#2F6FD0" : "#12A6CC", x + 17, yy + 18, 17, 2.5);
+        await P.face(n, s2, side === "NS" ? COLORS["Will not support"] : side === null ? ABSTAIN_COLOR : typeof side !== "number" ? PINK : side ? "#2F6FD0" : "#12A6CC", x + 17, yy + 18, 17, 2.5);
         P.text(n, x + 44, yy + 16, { w: 700, px: 15 });
-        P.text(side === null ? `${STATE_NAMES[s2] || s2} · abstained` : typeof side !== "number" ? `${STATE_NAMES[s2] || s2} · voted ${side}` : (STATE_NAMES[s2] || s2), x + 44, yy + 34, { px: 13, color: T.MUTED });
+        P.text(side === "NS" ? `${STATE_NAMES[s2] || s2} · didn't vote Schumer` : side === null ? `${STATE_NAMES[s2] || s2} · abstained` : typeof side !== "number" ? `${STATE_NAMES[s2] || s2} · voted ${side}` : (STATE_NAMES[s2] || s2), x + 44, yy + 34, { px: 13, color: T.MUTED });
         yy += rowH; }
       yMax = Math.max(yMax, yy);
     }
@@ -3461,7 +3476,7 @@ function shotChamberDraw() {
       if (nv) { g.save(); g.globalAlpha = .45; g.filter = "grayscale(1)"; }
       await P.face(name, stt, col, x, yy, R, 3.2);
       if (nv) g.restore();
-      if (v) P.dot(x, yy, R + 4.5, null, v.how === "math" ? YEL : "#2e9e5b", 3.2);
+      if (v) { if (v.how === "partial" && !P.measure) g.setLineDash([7, 5]); P.dot(x, yy, R + 4.5, null, v.how === "math" ? YEL : "#2e9e5b", 3.2); if (!P.measure) g.setLineDash([]); }
       if (isWinner(name)) {
         const bx = x + R * .72, by = yy + R * .72;
         P.dot(bx, by, 11, "#1f9d55", T.BG, 3);
@@ -3478,14 +3493,14 @@ function shotChamberDraw() {
     const cats = ["Support", "Unclear", "No public position", "Will not support", "Support Van Hollen"];
     y = shotLegend(P, y, cats.map(c => [L(c), COLORS[c]]).concat(d.other ? [[`Voted ${d.otherNames.join(", ")}`, PINK]] : []).concat(d.abst ? [["Abstained", ABSTAIN_COLOR]] : [])) + 16;
     // ring key
-    const items = [["Confirmed vote", "#2e9e5b"], ["Mathematically confirmed Schumer", YEL]], px = 14, gap = 26;
-    const ws = items.map(([t]) => 22 + P.width(t, 400, px)), tot = ws.reduce((a, b) => a + b, 0) + gap;
+    const items = [["Confirmed vote", "#2e9e5b"]].concat(d.NS.length ? [["Didn't vote for Schumer, pick not known", "#2e9e5b", true]] : []).concat([["Mathematically confirmed Schumer", YEL]]), px = 14, gap = 26;
+    const ws = items.map(([t]) => 22 + P.width(t, 400, px)), tot = ws.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
     let x = (W - tot) / 2;
-    items.forEach(([t, c], i) => { P.dot(x + 7, y - 5, 6.5, null, c, 2.6); P.text(t, x + 22, y, { px, color: T.MUTED }); x += ws[i] + gap; });
+    items.forEach(([t, c, dash], i) => { if (dash && !P.measure) g.setLineDash([3, 2.5]); P.dot(x + 7, y - 5, 6.5, null, c, 2.6); if (!P.measure) g.setLineDash([]); P.text(t, x + 22, y, { px, color: T.MUTED }); x += ws[i] + gap; });
     y += 30;
     const status = mathDone
-      ? "Every Van Hollen vote is accounted for, so everyone else who voted is a mathematically confirmed Schumer vote."
-      : `${d.cvV.length} of ${d.V} Van Hollen votes are known${d.other ? `, along with ${d.CVo.length} vote for ${d.otherNames.join(", ")}` : ""}. ${NOT_VOTING.join(" and ")} did not vote.`;
+      ? `All ${d.notS} senators who didn't vote for Schumer are known, so everyone else who voted is a mathematically confirmed Schumer vote.`
+      : `${d.notSKnown} of the ${d.notS} senators who didn't vote for Schumer are known. ${NOT_VOTING.join(" and ")} did not vote.`;
     return shotFooter(P, y, status);
   };
 }
@@ -4918,6 +4933,8 @@ function simList() {
   rows.forEach(r => { const cv = CV[r.p.name]; if (!cv || r.p.fixed != null) return; r.cv = cv; r.cvOther = typeof cv[0] !== "number";
     if (r.cvOther) return;   // a vote for someone else keeps the pre-vote odds and gets its own label
     r.runShare = r.share; r.share = cv[0]; r.shift = 0; r.lab = cv[0] ? "Safe Schumer" : "Safe Van Hollen"; });
+  const NSV = typeof NOT_SCHUMER_VOTES !== "undefined" ? NOT_SCHUMER_VOTES : {};
+  rows.forEach(r => { if (!r.cv && NSV[r.p.name]) r.ns = NSV[r.p.name]; });
   const nowCat = n => { for (const k of Object.keys(SENATORS)) if (SENATORS[k].some(q => q[0] === n)) return k; return "No public position"; };
   const row = r => {
     const p = r.p, lk = simLocks[p.name], pctS = Math.round(1000 * r.share) / 10, cnt = st.kept ? st.per[r.i] : 0, c = r.cvOther ? (r.cv[0] === null ? ABSTAIN_COLOR : OTHER_VOTE_COLOR) : SIM_GC[r.lab];
@@ -4927,12 +4944,12 @@ function simList() {
     const why = p.factors.length ? `<ul>${p.factors.map(f => `<li><span class="pts ${f.pts > 0 ? "s" : "v"}">${f.pts > 0 ? "+" : "−"}${Math.abs(f.pts).toFixed(2)}</span><span>${f.what} <span class="ty">· ${f.type}${f.src[1] ? ` · <a href="${f.src[1]}" target="_blank" rel="noopener">${f.src[0]}</a>` : ""}</span></span></li>`).join("")}</ul>` +
       `<div class="ty">Score ${p.score >= 0 ? "+" : "−"}${Math.abs(p.score).toFixed(2)} → ${p.fixed != null ? (p.fixed ? "always votes Schumer" : "always votes Van Hollen") : `${p.p >= .5 ? (100 * p.p).toFixed(1) + "% Schumer" : (100 * (1 - p.p)).toFixed(1) + "% Van Hollen"} before shared swings`}</div>`
       : `<ul><li><span class="pts">0.00</span><span>No sourced factors yet, so this senator starts at a coin flip.</span></li></ul>`;
-    return `<div class="srow${r.cv ? " rev" : ""}" data-name="${p.name}"${p.abstain ? ' style="filter:grayscale(1);opacity:.6"' : ""}>${avatar(p.name, p.st, color, 42)}
-      <div class="who"><b>${p.name}${winTick(p.name)}</b><span>${STATE_NAMES[p.st] || p.st} · ${L(ccat)}${p.abstain ? " · Not voting" : ""}</span><br><span class="lab" style="--c:${c}">${r.cv ? (r.cvOther ? (r.cv[0] === null ? "Abstained" : "Voted " + r.cv[0].split(" ").slice(-1)[0]) : r.cv[0] ? "Voted Schumer" : "Voted Van Hollen") : r.lab}</span></div>
+    return `<div class="srow${r.cv || r.ns ? " rev" : ""}${r.ns ? " partial" : ""}" data-name="${p.name}"${p.abstain ? ' style="filter:grayscale(1);opacity:.6"' : ""}>${avatar(p.name, p.st, color, 42)}
+      <div class="who"><b>${p.name}${winTick(p.name)}</b><span>${STATE_NAMES[p.st] || p.st} · ${L(ccat)}${p.abstain ? " · Not voting" : ""}</span><br><span class="lab" style="--c:${r.ns ? COLORS["Will not support"] : c}">${r.ns ? "Didn't vote Schumer" : r.cv ? (r.cvOther ? (r.cv[0] === null ? "Abstained" : "Voted " + r.cv[0].split(" ").slice(-1)[0]) : r.cv[0] ? "Voted Schumer" : "Voted Van Hollen") : r.lab}</span></div>
       <div class="sbar" title="${pctS.toFixed(1)}% Schumer, ${(100 - pctS).toFixed(1)}% Van Hollen"><div class="sS" style="width:${100 * r.share}%"></div>${pctS >= 12 ? `<span class="pl l">${pctS.toFixed(1)}%${pctS >= 25 ? " Schumer" : ""}</span>` : ""}${pctS <= 88 ? `<span class="pl r">${(100 - pctS).toFixed(1)}%${pctS <= 70 ? " Van Hollen" : ""}</span>` : ""}</div>
       <div class="slock">${p.fixed != null || r.cv ? `<button type="button" class="s" disabled title="Candidates always vote for themselves">S</button><button type="button" class="v" disabled>VH</button>` :
         `<button type="button" class="s" data-lock="1" aria-pressed="${lk === 1}" title="Lock to Schumer">S</button><button type="button" class="v" data-lock="0" aria-pressed="${lk === 0}" title="Lock to Van Hollen">VH</button>`}</div>
-      <div class="scount">${r.cv ? `<b class="cv-note"${r.cvOther ? ` style="color:${r.cv[0] === null ? ABSTAIN_COLOR : OTHER_VOTE_COLOR}"` : ""}>${r.cv[1]}${r.cv[2] ? ` <a href="${r.cv[2][1]}" target="_blank" rel="noopener">${r.cv[2][0]}</a>` : ""}</b><br>Before the vote: Schumer in ${simFmt(cnt)} of ${simFmt(st.kept)} runs, Van Hollen in ${simFmt(st.kept - cnt)}` : `Schumer in ${simFmt(cnt)} of ${simFmt(st.kept)} runs<br>Van Hollen in ${simFmt(st.kept - cnt)} of ${simFmt(st.kept)} runs`}${sh}</div>
+      <div class="scount">${r.ns ? `<b class="cv-note">${r.ns[0]}</b><br>` : ""}${r.cv ? `<b class="cv-note"${r.cvOther ? ` style="color:${r.cv[0] === null ? ABSTAIN_COLOR : OTHER_VOTE_COLOR}"` : ""}>${r.cv[1]}${r.cv[2] ? ` <a href="${r.cv[2][1]}" target="_blank" rel="noopener">${r.cv[2][0]}</a>` : ""}</b><br>Before the vote: Schumer in ${simFmt(cnt)} of ${simFmt(st.kept)} runs, Van Hollen in ${simFmt(st.kept - cnt)}` : `Schumer in ${simFmt(cnt)} of ${simFmt(st.kept)} runs<br>Van Hollen in ${simFmt(st.kept - cnt)} of ${simFmt(st.kept)} runs`}${sh}</div>
       <div class="sfoot"><details class="swhy"><summary>Why</summary>${why}</details><button type="button" class="strend" data-trend="${p.name}">View trend over time</button></div></div>`;
   };
   simStand(rows);
@@ -5455,7 +5472,9 @@ function pvData() {
   const CV = typeof CONFIRMED_VOTES !== "undefined" ? CONFIRMED_VOTES : {};
   const CVo = Object.entries(CV).filter(e => typeof e[1][0] === "string"), CVa = Object.entries(CV).filter(e => e[1][0] === null);
   const otherNames = [...new Set(CVo.map(e => e[1][0]))], other = CVo.length, abst = CVa.length, gone = VOTING - cast - other - abst;
-  return { r, S, V, cast, pre, pS, pV, pU, CV, CVo, CVa, abst, otherNames, other, gone,
+  const NS = Object.entries(typeof NOT_SCHUMER_VOTES !== "undefined" ? NOT_SCHUMER_VOTES : {}).filter(e => !CV[e[0]]);
+  const notS = VOTING - S, notSKnown = Object.entries(CV).filter(e => e[1][0] !== 1).length + NS.length;
+  return { r, S, V, cast, pre, pS, pV, pU, CV, CVo, CVa, abst, otherNames, other, gone, NS, notS, notSKnown,
     cvS: Object.entries(CV).filter(e => e[1][0] === 1), cvV: Object.entries(CV).filter(e => e[1][0] === 0) };
 }
 function pvTallyNote() {
@@ -5481,8 +5500,9 @@ function pvSeatMap() {
 function pvVoteStatus() {   // name -> { vote: "Schumer" | "Van Hollen" | other name, how: "confirmed" | "math" }
   const d = pvData(), out = {};
   Object.entries(d.CV).forEach(([n, [side]]) => { out[n] = { vote: side === null ? "Abstained" : typeof side === "number" ? (side ? "Schumer" : "Van Hollen") : side, how: "confirmed" }; });
-  // Once every Van Hollen vote, every other-candidate vote and every uncounted ballot is accounted for, everyone else voted Schumer
-  const mathDone = d.cvV.length >= d.V && d.CVo.length >= d.other && d.gone <= 0;
+  d.NS.forEach(([n]) => { out[n] = { vote: "Not Schumer", how: "partial" }; });
+  // Schumer got S of the VOTING ballots, so VOTING - S senators didn't vote for him. Once all of them are known, everyone else voted Schumer.
+  const mathDone = d.notSKnown >= d.notS;
   if (mathDone) {
     const all = [].concat(...Object.values(SENATORS)).map(p => p[0]).concat(NO_POSITION.map(r => r[0]));
     all.forEach(n => { if (!out[n] && !NOT_VOTING.includes(n)) out[n] = { vote: "Schumer", how: "math" }; });
@@ -5500,14 +5520,14 @@ function pvChamber() {
     const [name, stt] = m.p, v = out[name], nv = NOT_VOTING.includes(name);
     const col = v && v.vote === "Abstained" ? ABSTAIN_COLOR : v && v.how === "confirmed" && !["Schumer", "Van Hollen"].includes(v.vote) ? PINK : COLORS[m.cat] || "#B8BDC4";
     const ini = name.split(" ").filter(w => /^[A-Z]/.test(w)).map(w => w[0]).filter((_, k, a) => k === 0 || k === a.length - 1).join("");
-    const tip = `${name} (${stt}): ` + (nv ? "did not vote" : v && v.vote === "Abstained" ? "abstained (confirmed)" : v ? `voted ${v.vote}${v.how === "math" ? " (mathematically confirmed)" : " (confirmed)"}` : `${L(m.cat)} on the tracker, vote not known`);
+    const tip = `${name} (${stt}): ` + (nv ? "did not vote" : v && v.vote === "Abstained" ? "abstained (confirmed)" : v && v.how === "partial" ? "said they didn't vote for Schumer (pick not known)" : v ? `voted ${v.vote}${v.how === "math" ? " (mathematically confirmed)" : " (confirmed)"}` : `${L(m.cat)} on the tracker, vote not known`);
     g += `<g class="pvm${nv ? " nv" : ""}" tabindex="0" aria-label="${esc(tip)}"><title>${esc(tip)}</title>
       <clipPath id="pvc${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R - 1).toFixed(1)}"/></clipPath>
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}" class="pvm-base" style="--c:${col}"/>
       <text x="${x.toFixed(1)}" y="${(y + R * .32).toFixed(1)}" text-anchor="middle" font-size="${(R * .8).toFixed(1)}" font-weight="700" fill="${col}" style="display:none">${ini}</text>
       <image href="${encodeURI(photoFile(name, stt))}" x="${(x - R).toFixed(1)}" y="${(y - R).toFixed(1)}" width="${(2 * R).toFixed(1)}" height="${(2 * R).toFixed(1)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#pvc${i})" onerror="this.previousElementSibling.style.display='';this.remove()"/>
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R - 1.2).toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.6"/>
-      ${v ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R + 3.4).toFixed(1)}" fill="none" stroke="${v.how === "math" ? YEL : "#2e9e5b"}" stroke-width="2.6"/>` : ""}
+      ${v ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R + 3.4).toFixed(1)}" fill="none" stroke="${v.how === "math" ? YEL : "#2e9e5b"}" stroke-width="2.6"${v.how === "partial" ? ' stroke-dasharray="5 3.5"' : ""}/>` : ""}
       ${isWinner(name) ? `<g transform="translate(${(x + R * .72).toFixed(1)} ${(y + R * .72).toFixed(1)})"><circle r="8.5" fill="#1f9d55" stroke="var(--bgx, #fff)" stroke-width="2"/><path d="M-3.6 .2l2.4 2.5 5-5.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
     </g>`;
   });
@@ -5516,11 +5536,12 @@ function pvChamber() {
     (d.other ? `<span><i style="background:${PINK}"></i>Voted ${d.otherNames.join(", ")}</span>` : "") +
     (d.abst ? `<span><i style="background:${ABSTAIN_COLOR}"></i>Abstained</span>` : "") +
     `<span><i class="ring" style="border-color:#2e9e5b"></i>Confirmed vote</span>` +
+    (d.NS.length ? `<span><i class="ring" style="border-color:#2e9e5b;border-style:dashed"></i>Didn't vote for Schumer, pick not known</span>` : "") +
     `<span><i class="ring" style="border-color:${YEL}"></i>Mathematically confirmed Schumer</span>` +
     `<span><i style="background:#B8BDC4;opacity:.55"></i>Did not vote</span>`;
   const status = mathDone
-    ? `Every Van Hollen vote is accounted for, so everyone else who voted is a mathematically confirmed Schumer vote.`
-    : `${knownV} of ${d.V} Van Hollen votes are known${d.other ? `, along with ${d.CVo.length} vote for ${d.otherNames.join(", ")}` : ""}${d.abst ? ` and ${d.abst} abstention` : ""}. Once all ${d.V} are known${d.gone > 0 ? ` and the ${d.gone} uncounted ballot${d.gone === 1 ? " is" : "s are"} explained` : ""}, everyone else who voted is mathematically a Schumer vote and gets a yellow ring.`;
+    ? `All ${d.notS} senators who didn't vote for Schumer are known, so everyone else who voted is a mathematically confirmed Schumer vote.`
+    : `${d.S} of the ${VOTING} senators who voted backed Schumer, so ${d.notS} didn't. ${d.notSKnown} of those ${d.notS} are known: ${knownV} of ${d.V} Van Hollen votes${d.other ? `, ${d.CVo.length} for ${d.otherNames.join(", ")}` : ""}${d.abst ? `, ${d.abst} abstention` : ""}${d.NS.length ? ` and ${d.NS.length} who said they didn't vote for Schumer` : ""}. Once all ${d.notS} are known, everyone else who voted is mathematically a Schumer vote and gets a yellow ring.`;
   return `<div class="pv-chamber"><svg viewBox="0 0 820 440" role="img" aria-label="Seating chart of 56 Senate Democrats with photos and vote rings">${g}
       <text x="410" y="380" text-anchor="middle" class="pv-ch-big">${tallyParts().map(t => `<tspan fill="${t[2]}">${t[0]}</tspan>`).join(`<tspan class="pv-ch-dash">\u2013</tspan>`)}</text>
       <text x="410" y="408" text-anchor="middle" class="pv-ch-sub">Final vote</text></svg></div>
@@ -5563,7 +5584,13 @@ function renderAnalysis() {
   const cvGroup = (rows, side, total) => rows.length ? `<h3 class="pv-h3" style="--c:${side ? "var(--pS)" : "var(--pV)"}">Voted ${side ? "Schumer" : "Van Hollen"} <span>${side ? `${total} votes` : `${rows.length} of ${total} known`}</span></h3>${side ? `<p class="pv-gnote">Anyone who hasn't said they voted for Van Hollen or someone else is counted as a Schumer vote.</p>` : ""}<ul class="pv-list">${rows.map(cvItem).join("")}</ul>` : "";
   const cvOther = CVo.length ? `<h3 class="pv-h3" style="--c:${OTHER_VOTE_COLOR}">Voted for neither <span>${CVo.length} known, not in the ${r.win}\u2013${r.lose} tally</span></h3><ul class="pv-list">${CVo.map(cvItem).join("")}</ul>` : "";
   const cvAbst = CVa.length ? `<h3 class="pv-h3" style="--c:${ABSTAIN_COLOR}">Abstained <span>${CVa.length} known, not in the ${r.win}\u2013${r.lose} tally</span></h3><ul class="pv-list">${CVa.map(cvItem).join("")}</ul>` : "";
-  const cvList = cvS.length + cvV.length + CVo.length + CVa.length ? cvGroup(cvS, 1, S) + cvGroup(cvV, 0, V) + cvOther + cvAbst : "";
+  const dd = pvData(), NSC = COLORS["Will not support"];
+  const nsItem = ([n, [why, src]]) => { const st = findSt(n);
+    return `<li class="other partial" style="--oc:${NSC}">${avatar(n, st, NSC, 46)}<div><b>${n}</b> <span style="color:var(--muted)">${STATE_NAMES[st] || st}</span><span class="to" style="color:var(--ink)">Didn't vote Schumer</span>
+      <div class="why">${why}${src ? ` ${lnk(src)}` : ""}</div></div></li>`; };
+  const cvNS = dd.NS.length ? `<h3 class="pv-h3" style="--c:${NSC}">Didn't vote for Schumer <span>pick not known</span></h3><ul class="pv-list">${dd.NS.map(nsItem).join("")}</ul>` : "";
+  const cvList = cvS.length + cvV.length + CVo.length + CVa.length + dd.NS.length ? cvGroup(cvS, 1, S) + cvGroup(cvV, 0, V) + cvOther + cvAbst + cvNS +
+    `<p class="pv-gnote" style="margin-top:12px">${dd.notSKnown} of the ${dd.notS} senators who didn't vote for Schumer are known.</p>` : "";
   // simulations
   const st = simBase, kept = st.kept, last = simPreVote().slice(-1)[0];
   let ge = 0, vle = 0; for (let k = 0; k < st.hist.length; k++) { if (k >= S) ge += st.hist[k]; if (VOTING - k <= V) vle += st.hist[k]; }
