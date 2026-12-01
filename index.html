@@ -548,6 +548,7 @@
   .pv-h3 { max-width: 620px; margin: 16px auto 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
   .pv-h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
   .pv-h3 span { font-weight: 500; color: var(--muted); font-size: 13px; }
+  .pv-gnote { max-width: 620px; margin: -4px auto 8px; padding-left: 18px; font-size: 13px; color: var(--muted); line-height: 1.4; }
   .pv-list li { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; border: 1.5px solid var(--rule); border-radius: 12px; padding: 10px 14px; }
   .pv-list b { font-size: 15px; } .pv-list .to { font-size: 13px; font-weight: 700; margin-left: 6px; }
   .pv-list .why { font-size: 13.5px; line-height: 1.4; margin-top: 2px; }
@@ -5295,7 +5296,7 @@ function renderAnalysis() {
     return `<li${o ? ` class="other" style="--oc:${OTHER_VOTE_COLOR}"` : ""}>${avatar(n, st, o ? OTHER_VOTE_COLOR : side ? "#2F6FD0" : "#12A6CC", 46)}<div><b>${n}</b> <span style="color:var(--muted)">${STATE_NAMES[st] || st}</span><span class="to" style="color:${o ? OTHER_VOTE_COLOR : side ? "var(--pS)" : "#0e8cab"}">Voted ${o ? side : side ? "Schumer" : "Van Hollen"}</span>
       <div class="why">${why}${src ? ` ${lnk(src)}` : ""}</div></div></li>`; };
   const cvS = Object.entries(CV).filter(e => e[1][0] === 1), cvV = Object.entries(CV).filter(e => e[1][0] === 0);
-  const cvGroup = (rows, side, total) => rows.length ? `<h3 class="pv-h3" style="--c:${side ? "var(--pS)" : "var(--pV)"}">Voted ${side ? "Schumer" : "Van Hollen"} <span>${rows.length} of ${total} known</span></h3><ul class="pv-list">${rows.map(cvItem).join("")}</ul>` : "";
+  const cvGroup = (rows, side, total) => rows.length ? `<h3 class="pv-h3" style="--c:${side ? "var(--pS)" : "var(--pV)"}">Voted ${side ? "Schumer" : "Van Hollen"} <span>${side ? `${total} votes` : `${rows.length} of ${total} known`}</span></h3>${side ? `<p class="pv-gnote">Anyone who hasn't said they voted for Van Hollen or someone else is counted as a Schumer vote.</p>` : ""}<ul class="pv-list">${rows.map(cvItem).join("")}</ul>` : "";
   const cvOther = CVo.length ? `<h3 class="pv-h3" style="--c:${OTHER_VOTE_COLOR}">Voted for neither <span>${CVo.length} known, not in the ${r.win}\u2013${r.lose} tally</span></h3><ul class="pv-list">${CVo.map(cvItem).join("")}</ul>` : "";
   const cvList = cvS.length + cvV.length + CVo.length ? cvGroup(cvS, 1, S) + cvGroup(cvV, 0, V) + cvOther : "";
   // simulations
