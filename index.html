@@ -1035,7 +1035,7 @@
     <hr>
     <section>
       <h2 class="sim-h2">How many votes Schumer got</h2>
-      <p class="sim-sub">Each bar is how many of the runs ended with that many votes for Schumer. Tap a bar to see a few of those runs.</p>
+      <p class="sim-sub">Each bar is how many of the runs ended with that many votes for Schumer. Purple marks a 27-27 tie. Tap a bar to see a few of those runs.</p>
       <div class="hist" id="simHist"></div>
       <div class="samples" id="simSamples"></div>
     </section>
@@ -1458,8 +1458,8 @@ const NEWS = [
     "Sen. Chris Murphy's office says he remains focused on his rehabilitation and won't take part in tomorrow's election. It says he's making progress toward a full recovery and looks forward to returning in the new Congress.",
     "Moved from Unclear to No public position. He's out of the Dec. 1 vote itself.",
     [["Politico", "https://www.politico.com/live-updates/2026/11/30/congress/murphy-out-for-leadership-vote-01185572"]]],
-  ["Nov. 30", "", "no movement", "Klobuchar will abstain from the leader vote",
-    "The Banner reports that Amy Klobuchar will abstain from the vote because she plans to resign from the Senate after winning the governor's race.",
+  ["Nov. 30", "", "significant", "Klobuchar will abstain from the leader vote",
+    "It's also been reported that Amy Klobuchar will abstain from voting as she plans to resign from the Senate after winning the Governor's race. Both of these scenarios were not unexpected and came on the eve of the Senate Majority election.",
     "No change. She never gave a public position, so she is shown as not voting.",
     [["The Banner", "https://www.thebanner.com/politics-power/national-politics/van-hollen-schumer-majority-lead-V3D4UCNBMBHB3JUBRQQWGAIVDA/"]]],
 ];
@@ -3001,7 +3001,7 @@ function shotHistogram(P, x, y, w, h) {
   P.text(`${NEEDED} to win`, x29 + 5, y + 18, { w: 700, px: 13 });
   for (let k = lo; k <= hi; k++) {
     const c = hst[k], bh = c ? Math.max(2, (base - top) * c / max) : 0, bx = x + (k - lo) * bw;
-    const col = k >= NEEDED ? "#2F6FD0" : k <= NEEDED - 1 ? "#12A6CC" : "#8a6fd1";
+    const tie = VOTING % 2 === 0 && k === VOTING / 2, col = tie ? "#8a6fd1" : k >= NEEDED ? "#2F6FD0" : "#12A6CC";
     if (bh) P.rr(bx + 2, base - bh, bw - 4, bh, 3, col);
     if (c) P.text(c > 999 ? (c / 1000).toFixed(1) + "k" : String(c), bx + bw / 2, base - bh - 6, { w: 600, px: bw < 26 ? 11 : 12.5, color: T.MUTED, align: "center" });
     P.text(String(k), bx + bw / 2, base + 21, { w: 600, px: 13, color: T.MUTED, align: "center" });
@@ -4241,11 +4241,11 @@ function simHist() {
   s += `<rect x="${x29 - 2}" y="0" width="2" height="${H}" fill="var(--ink)" opacity=".5"/><text class="t29" x="${x29 + 4}" y="12">${NEEDED} to win</text>`;
   for (let k = lo; k <= hi; k++) {
     const c = h[k], bh = c ? Math.max(2, (H - 26) * c / max) : 0, x = 10 + (k - lo) * bw;
-    const col = k >= NEEDED ? "#2F6FD0" : k <= NEEDED - 1 ? "#12A6CC" : "#8a6fd1";
+    const tie = VOTING % 2 === 0 && k === VOTING / 2, col = tie ? "#8a6fd1" : k >= NEEDED ? "#2F6FD0" : "#12A6CC";
     s += `<g class="hb${simPick === k ? " on" : ""}" data-k="${k}"><rect x="${x}" y="0" width="${bw}" height="${H}" fill="transparent"/>` +
       `<rect x="${x + 2}" y="${H - bh}" width="${bw - 4}" height="${bh}" rx="3" fill="${col}"/>` +
       (c ? `<text x="${x + bw / 2}" y="${H - bh - 5}" text-anchor="middle" style="font-size:${bw < 22 ? 8.5 : 10}px">${c > 999 ? (c / 1000).toFixed(1) + "k" : c}</text>` : "") +
-      `<text x="${x + bw / 2}" y="${H + 17}" text-anchor="middle">${k}</text><title>${k} Schumer, ${VOTING - k} Van Hollen: ${simFmt(c)} runs</title></g>`;
+      `<text x="${x + bw / 2}" y="${H + 17}" text-anchor="middle">${k}</text><title>${k} Schumer, ${VOTING - k} Van Hollen${VOTING % 2 === 0 && k === VOTING / 2 ? " (tie)" : ""}: ${simFmt(c)} runs</title></g>`;
   }
   s += `</svg>`;
   const el = simEl("simHist"); el.innerHTML = s; el.classList.toggle("picked", simPick != null);
