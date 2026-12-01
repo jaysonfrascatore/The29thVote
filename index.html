@@ -246,6 +246,17 @@
   .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
   .avatar:has(img) .av-ini { visibility: hidden; }   /* initials only show if there is no photo */
   .avatar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--av); pointer-events: none; }
+  .avatar.win { overflow: visible; }
+  .avatar.win img { border-radius: 50%; }
+  .win-badge { position: absolute; right: -3px; bottom: -3px; width: max(14px, calc(var(--sz) * .36)); height: max(14px, calc(var(--sz) * .36)); border-radius: 50%;
+    background: #1f9d55; box-shadow: 0 0 0 2px #fff; display: flex; align-items: center; justify-content: center; z-index: 1; pointer-events: none; }
+  .win-badge svg { width: 62%; height: 62%; }
+  html.dark .win-badge { box-shadow: 0 0 0 2px #1b1f24; }
+  .win-tick { display: inline-flex; align-items: center; justify-content: center; width: 1.05em; height: 1.05em; border-radius: 50%; background: #1f9d55;
+    vertical-align: -0.15em; margin-left: .35em; flex: none; }
+  .win-tick svg { width: 64%; height: 64%; }
+  .t-cand.won { color: #1f9d55; font-weight: 600; }
+  .t-cand.won .win-tick { margin: 0 .4em 0 0; }
   html.dark .avatar { background: color-mix(in srgb, var(--av) 30%, #1b1f24); }
   html.dark .avatar .av-ini { color: color-mix(in srgb, var(--av) 55%, #fff); }
   .tip .t-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
@@ -1230,6 +1241,8 @@ const PREV_LABEL = "Change since Nov. 30, 5 PM";
 const LAST_MOVE = "Nov. 30, 7 PM";
 // Date of the closed-door leader vote. Set movedUp to true only if reputable outlets report the vote was moved earlier (and update date).
 const LEADER_VOTE = { date: "Dec. 1", movedUp: false };
+// Result of the leader vote. Once set, the winner gets a green check on every tab.
+const LEADER_RESULT = { winner: "Chuck Schumer", tally: "38-12", when: "Dec. 1, 10:50 AM" };
 // Each move: [name, moved FROM, moved TO]. Listed in the order they happened; the page animates them one at a time.
 const MOVERS = [
   ["Chris Murphy (CT)", "Unclear", "No public position"],
@@ -1335,7 +1348,7 @@ const CANDIDATES = [
 // a race called, someone announcing, a wave of support, big reported support or rumors, someone reaching 29, a vote date change)
 // NEWS_UPDATED = the check (short form, like LAST_MOVE) that last added a NEWS entry. When it matches the latest check
 // (LAST_UPDATED), the News light at the top of the page is green; otherwise it's orange.
-const NEWS_UPDATED = "Nov. 30, 8:30 PM";
+const NEWS_UPDATED = "Dec. 1, 11 AM";
 const NEWS = [
   ["Nov. 3", "", "significant", "Democrats win back the Senate majority",
     "Democrats flip enough seats on election night to take control of the Senate. Schumer calls it a \"generational remake\" of the chamber, and the question of whether he stays on as leader takes off right away.",
@@ -1466,6 +1479,10 @@ const NEWS = [
     "It's also been reported that Amy Klobuchar will abstain from voting as she plans to resign from the Senate after winning the Governor's race. Both of these scenarios were not unexpected and came on the eve of the Senate Majority election.",
     "No change. She never gave a public position, so she is shown as not voting.",
     [["The Banner", "https://www.thebanner.com/politics-power/national-politics/van-hollen-schumer-majority-lead-V3D4UCNBMBHB3JUBRQQWGAIVDA/"]]],
+  ["Dec. 1", "10:50 AM", "significant", "Schumer elected Senate Majority Leader, 38-12",
+    "Senate Democrats picked Chuck Schumer over Chris Van Hollen in this morning's closed-door secret ballot, 38 to 12. He'll lead the new Democratic majority in the next Congress.",
+    "The race is over. Schumer now has a green check across the site. The groups still show what each senator said publicly before the vote, since the ballot itself was secret.",
+    [["Washington Examiner", "https://www.washingtonexaminer.com/news/senate/4817393/schumer-van-hollen-senate-majority-leader/"]]],
 ];
 /* ======================================================================== */
 
@@ -1691,12 +1708,12 @@ function drawCandidates() {
     const f = document.createElement("div");
     f.className = "cand-float " + (right ? "r" : "l");
     f.style.left = (x2 / 820 * 100) + "%"; f.style.top = (y2 / 440 * 100) + "%";
-    f.textContent = cand[2];
+    f.innerHTML = cand[2] + winTick(cand[0]);
     wrap.appendChild(f);
     // on narrow screens the labels sit under the chart instead, each with a matching marble
     const n = document.createElement("div");
     n.className = "cand-note " + (right ? "r" : "l");
-    n.innerHTML = `<i class="cand-mini" style="background:${cand[3]}"></i>${cand[2]}`;
+    n.innerHTML = `<i class="cand-mini" style="background:${cand[3]}"></i>${cand[2]}${winTick(cand[0])}`;
     notes.appendChild(n);
   });
 }
@@ -2212,7 +2229,7 @@ if (soundBtn) {
 const lists = document.getElementById("lists");
 const li = (cat, idx) => {
   const p = SENATORS[cat][idx];
-  return `<li data-cat="${cat}" data-idx="${idx}"><i class="ndot" style="background:${COLORS[cat]}"></i>${p[0]} (${p[1]})${p[3] ? "*" : ""}</li>`;
+  return `<li data-cat="${cat}" data-idx="${idx}"><i class="ndot" style="background:${COLORS[cat]}"></i>${p[0]} (${p[1]})${p[3] ? "*" : ""}${winTick(p[0])}</li>`;
 };
 const half = Math.ceil(counts["Unclear"] / 2);
 lists.innerHTML = `
@@ -2265,11 +2282,17 @@ function photoFile(name, st) {
   return PHOTO_DIR + last.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ /g, "_") + ".png";
 }
 const NO_PHOTO = new Set();
+// The leader race winner (from LEADER_RESULT) gets a green check on their photo and next to their name
+function winSvg() { return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function isWinner(name) { return typeof LEADER_RESULT !== "undefined" && !!LEADER_RESULT && LEADER_RESULT.winner === name; }
+function winTitle() { return `Elected Senate Majority Leader, ${LEADER_RESULT.tally.replace("-", "\u2013")} (${LEADER_RESULT.when})`; }
+function winTick(name) { return isWinner(name) ? `<span class="win-tick" title="${winTitle()}" aria-label="${winTitle()}">${winSvg()}</span>` : ""; }
 function avatar(name, st, color, size) {
   const ini = name.split(" ").filter(w => /^[A-Z]/.test(w)).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("");
   const f = photoFile(name, st);
   const img = NO_PHOTO.has(f) ? "" : `<img src="${encodeURI(f)}" alt="" loading="lazy" onerror="NO_PHOTO.add(${JSON.stringify(f).replace(/"/g, "&quot;")});this.remove()">`;
-  return `<span class="avatar" style="--av:${color};--sz:${size}px"><span class="av-ini">${ini}</span>${img}</span>`;
+  const win = isWinner(name);
+  return `<span class="avatar${win ? " win" : ""}" style="--av:${color};--sz:${size}px"${win ? ` title="${winTitle()}"` : ""}><span class="av-ini">${ini}</span>${img}${win ? `<span class="win-badge">${winSvg()}</span>` : ""}</span>`;
 }
 function showTip(cat, idx, x, y) {
   const p = cat === "No public position"
@@ -2279,7 +2302,7 @@ function showTip(cat, idx, x, y) {
   tip.innerHTML = `<div class="t-head">${avatar(p[0], p[1], cc ? cc[3] : COLORS[cat], 56)}<div>
     <div class="t-name">${p[0]} (${p[1]})${p[3] ? " <span style='font-weight:400;color:#8c949e;font-size:12px'>Senator-elect</span>" : ""}</div>
     <div class="t-cat" style="color:${TEXT_COLORS[cat]}">${L(cat)}</div></div></div>
-    ${candFor(p[0]) ? `<div class="t-cand"><i class="cand-icon"></i>Running for Senate majority leader</div>` : ""}
+    ${isWinner(p[0]) ? `<div class="t-cand won">${winTick(p[0])}${winTitle()}</div>` : candFor(p[0]) ? `<div class="t-cand"><i class="cand-icon"></i>Running for Senate majority leader</div>` : ""}
     <div class="t-note">${p[2]}</div>
     ${callRow(p[0], !!p[3])}`;
   tip.classList.add("show");
@@ -3622,7 +3645,7 @@ function renderPredLists(c) {
   document.getElementById("pLists").innerHTML = gs.map((g, i) => `
     <div class="pcol" style="--span:${cols[i]}">
       <h2><span class="big" style="color:${g.color}">${g.list.length}</span><span class="lbl">${g.label}</span></h2>
-      <ul style="columns:${cols[i]}">${g.list.map(r => `<li data-id="${r.id}" title="${NOT_VOTING.includes(r.name) ? "Not voting" : LOCKED[r.id] ? "Running for leader" : "Change your pick"}"${LOCKED[r.id] ? ' class="locked"' : ""}><i class="ndot" style="background:${PRED[g.k].color}"></i>${r.name} (${r.st})${r.elect ? "*" : ""}</li>`).join("") || `<li class="empty">No one yet</li>`}</ul>
+      <ul style="columns:${cols[i]}">${g.list.map(r => `<li data-id="${r.id}" title="${NOT_VOTING.includes(r.name) ? "Not voting" : LOCKED[r.id] ? "Running for leader" : "Change your pick"}"${LOCKED[r.id] ? ' class="locked"' : ""}><i class="ndot" style="background:${PRED[g.k].color}"></i>${r.name} (${r.st})${r.elect ? "*" : ""}${winTick(r.name)}</li>`).join("") || `<li class="empty">No one yet</li>`}</ul>
     </div>`).join("");
 }
 document.getElementById("pLists").addEventListener("click", e => {
@@ -4451,7 +4474,7 @@ function simList() {
       `<div class="ty">Score ${p.score >= 0 ? "+" : "−"}${Math.abs(p.score).toFixed(2)} → ${p.fixed != null ? (p.fixed ? "always votes Schumer" : "always votes Van Hollen") : `${p.p >= .5 ? (100 * p.p).toFixed(1) + "% Schumer" : (100 * (1 - p.p)).toFixed(1) + "% Van Hollen"} before shared swings`}</div>`
       : `<ul><li><span class="pts">0.00</span><span>No sourced factors yet, so this senator starts at a coin flip.</span></li></ul>`;
     return `<div class="srow" data-name="${p.name}"${p.abstain ? ' style="filter:grayscale(1);opacity:.6"' : ""}>${avatar(p.name, p.st, color, 42)}
-      <div class="who"><b>${p.name}</b><span>${STATE_NAMES[p.st] || p.st} · ${L(p.cat)}${p.abstain ? " · Not voting" : ""}</span><br><span class="lab" style="--c:${c}">${r.lab}</span></div>
+      <div class="who"><b>${p.name}${winTick(p.name)}</b><span>${STATE_NAMES[p.st] || p.st} · ${L(p.cat)}${p.abstain ? " · Not voting" : ""}</span><br><span class="lab" style="--c:${c}">${r.lab}</span></div>
       <div class="sbar" title="${pctS.toFixed(1)}% Schumer, ${(100 - pctS).toFixed(1)}% Van Hollen"><div class="sS" style="width:${100 * r.share}%"></div>${pctS >= 12 ? `<span class="pl l">${pctS.toFixed(1)}%${pctS >= 25 ? " Schumer" : ""}</span>` : ""}${pctS <= 88 ? `<span class="pl r">${(100 - pctS).toFixed(1)}%${pctS <= 70 ? " Van Hollen" : ""}</span>` : ""}</div>
       <div class="slock">${p.fixed != null ? `<button type="button" class="s" disabled title="Candidates always vote for themselves">S</button><button type="button" class="v" disabled>VH</button>` :
         `<button type="button" class="s" data-lock="1" aria-pressed="${lk === 1}" title="Lock to Schumer">S</button><button type="button" class="v" data-lock="0" aria-pressed="${lk === 0}" title="Lock to Van Hollen">VH</button>`}</div>
