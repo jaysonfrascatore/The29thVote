@@ -1729,6 +1729,19 @@ function assignNames() {
     if (idx >= SENATORS[cat].length) return;
     nameSeat(i, cat, idx); used[cat].add(idx);
   });
+  // Murphy's grey marble is clickable: it opens his note like any senator's marble
+  const npSorted = [...NO_POSITION].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
+  const murphyIdx = npSorted.findIndex(r => NOT_VOTING.includes(r[0]));
+  const murphySeat = lay.findIndex((cat, i) => cat === "No public position" && !taken.has(i));
+  if (murphyIdx >= 0 && murphySeat >= 0) {
+    const mc = circles[murphySeat];
+    mc.classList.add("onrecord");
+    mc.dataset.cat = "No public position"; mc.dataset.idx = murphyIdx;
+    mc.setAttribute("tabindex", "0");
+    mc.setAttribute("aria-label", `${npSorted[murphyIdx][0]} (${npSorted[murphyIdx][1]}): No public position`);
+    seatEls["No public position|" + murphyIdx] = mc;
+    taken.add(murphySeat);
+  }
   drawCandidates();
 }
 
@@ -4062,7 +4075,9 @@ const simBuild = (locks = {}) => {
   const S = SIM_SETTINGS, N_RUNS = S.runs;
   const roster = [];
   CATS.forEach(c => { if (c === "No public position") return; (SENATORS[c] || []).forEach(r => roster.push({ name: r[0], st: r[1], cat: c })); });
-  NO_POSITION.forEach(r => { if (!NOT_VOTING.includes(r[0])) roster.push({ name: r[0], st: r[1], cat: "No public position" }); });
+  NO_POSITION.forEach(r => roster.push({ name: r[0], st: r[1], cat: "No public position" }));
+  roster.forEach(p => { p.abstain = NOT_VOTING.includes(p.name); });   // shown in grey, but not counted in the vote
+  const VOTERS = roster.filter(p => !p.abstain).length;
   const src = k => Array.isArray(k) ? k : (SRC[k] || ["", ""]);
   roster.forEach(p => {
     let fs = SIM_FACTORS.filter(f => f[0] === p.name);
@@ -4101,7 +4116,7 @@ const simBuild = (locks = {}) => {
         const q = Math.min(S.ceiling, Math.max(S.floor, 1 / (1 + Math.exp(-x))));
         v = rnd() < q ? 1 : 0;
       }
-      votes[r * N + i] = v; n += v;
+      votes[r * N + i] = v; if (!p.abstain) n += v;
     }
     sCount[r] = n;
   }
@@ -4115,8 +4130,8 @@ const simBuild = (locks = {}) => {
       runs.push(r); hist[sCount[r]]++;
       for (let i = 0; i < N; i++) per[i] += votes[r * N + i];
     }
-    const kept = runs.length, need = Math.ceil((N + 1) / 2);   // 29 of 56
-    let s = 0, v = 0, t = 0; for (let k = 0; k <= N; k++) { if (k >= need) s += hist[k]; else if (N - k >= need) v += hist[k]; else t += hist[k]; }
+    const kept = runs.length, need = Math.ceil((VOTERS + 1) / 2);   // 28 of 55
+    let s = 0, v = 0, t = 0; for (let k = 0; k <= VOTERS; k++) { if (k >= need) s += hist[k]; else if (VOTERS - k >= need) v += hist[k]; else t += hist[k]; }
     const q = f => { let c = 0; for (let k = 0; k <= N; k++) { c += hist[k]; if (c >= f * kept) return k; } return N; };
     let sum = 0; for (let k = 0; k <= N; k++) sum += k * hist[k];
     return { kept, per, hist, runs, mean: kept ? sum / kept : null, sWin: s, vWin: v, tie: t, med: kept ? q(.5) : null, lo: kept ? q(.1) : null, hi: kept ? q(.9) : null };
@@ -4194,7 +4209,7 @@ function simSamples() {
   const pick = [0, 1, 2].map(j => pool[Math.floor((j + .5) * pool.length / 3)]).filter((r, j, a) => r != null && a.indexOf(r) === j);
   el.innerHTML = pick.map(r => {
     const s = V.sCount[r], N = V.N;
-    const sur = V.roster.map((p, i) => ({ p, v: V.votes[r * N + i] })).filter(o => o.p.fixed == null && ((o.v && o.p.p < .5) || (!o.v && o.p.p > .5)));
+    const sur = V.roster.map((p, i) => ({ p, v: V.votes[r * N + i] })).filter(o => o.p.fixed == null && !o.p.abstain && ((o.v && o.p.p < .5) || (!o.v && o.p.p > .5)));
     const surS = sur.filter(o => o.v).map(o => o.p.name.split(" ").slice(-1)[0]), surV = sur.filter(o => !o.v).map(o => o.p.name.split(" ").slice(-1)[0]);
     return `<div class="sample"><b>Run #${simFmt(r + 1)}</b><div class="res" style="color:${s >= NEEDED ? "#2F6FD0" : s <= NEEDED - 1 ? "#12A6CC" : "#8a6fd1"}">${s >= NEEDED ? "Schumer wins" : s <= NEEDED - 1 ? "Van Hollen wins" : "Tie"}, ${s}–${VOTING - s}</div>${simMini(r)}` +
       `<div class="sur">${surV.length ? `<b>Leaned Schumer, voted Van Hollen:</b> ${surV.join(", ")}<br>` : ""}${surS.length ? `<b>Leaned Van Hollen, voted Schumer:</b> ${surS.join(", ")}` : ""}${!sur.length ? "Everyone voted the way they lean." : ""}</div></div>`;
@@ -4307,8 +4322,8 @@ function simList() {
     const why = p.factors.length ? `<ul>${p.factors.map(f => `<li><span class="pts ${f.pts > 0 ? "s" : "v"}">${f.pts > 0 ? "+" : "−"}${Math.abs(f.pts).toFixed(2)}</span><span>${f.what} <span class="ty">· ${f.type}${f.src[1] ? ` · <a href="${f.src[1]}" target="_blank" rel="noopener">${f.src[0]}</a>` : ""}</span></span></li>`).join("")}</ul>` +
       `<div class="ty">Score ${p.score >= 0 ? "+" : "−"}${Math.abs(p.score).toFixed(2)} → ${p.fixed != null ? (p.fixed ? "always votes Schumer" : "always votes Van Hollen") : `${p.p >= .5 ? Math.round(100 * p.p) + "% Schumer" : Math.round(100 * (1 - p.p)) + "% Van Hollen"} before shared swings`}</div>`
       : `<ul><li><span class="pts">0.00</span><span>No sourced factors yet, so this senator starts at a coin flip.</span></li></ul>`;
-    return `<div class="srow" data-name="${p.name}">${avatar(p.name, p.st, color, 42)}
-      <div class="who"><b>${p.name}</b><span>${STATE_NAMES[p.st] || p.st} · ${L(p.cat)}</span><br><span class="lab" style="--c:${c}">${r.lab}</span></div>
+    return `<div class="srow" data-name="${p.name}"${p.abstain ? ' style="filter:grayscale(1);opacity:.6"' : ""}>${avatar(p.name, p.st, color, 42)}
+      <div class="who"><b>${p.name}</b><span>${STATE_NAMES[p.st] || p.st} · ${L(p.cat)}${p.abstain ? " · Not voting" : ""}</span><br><span class="lab" style="--c:${c}">${r.lab}</span></div>
       <div class="sbar" title="${pctS}% Schumer, ${100 - pctS}% Van Hollen"><div class="sS" style="width:${100 * r.share}%"></div>${pctS >= 12 ? `<span class="pl l">${pctS}%${pctS >= 25 ? " Schumer" : ""}</span>` : ""}${pctS <= 88 ? `<span class="pl r">${100 - pctS}%${pctS <= 70 ? " Van Hollen" : ""}</span>` : ""}</div>
       <div class="slock">${p.fixed != null ? `<button type="button" class="s" disabled title="Candidates always vote for themselves">S</button><button type="button" class="v" disabled>VH</button>` :
         `<button type="button" class="s" data-lock="1" aria-pressed="${lk === 1}" title="Lock to Schumer">S</button><button type="button" class="v" data-lock="0" aria-pressed="${lk === 0}" title="Lock to Van Hollen">VH</button>`}</div>
