@@ -1482,7 +1482,7 @@ const NEWS = [
   ["Dec. 1", "10:50 AM", "significant", "Schumer elected Senate Majority Leader, 38-12",
     "Senate Democrats picked Chuck Schumer over Chris Van Hollen in this morning's closed-door secret ballot, 38 to 12. He'll lead the new Democratic majority in the next Congress.",
     "The race is over. Schumer now has a green check across the site. The groups still show what each senator said publicly before the vote, since the ballot itself was secret.",
-    [["Washington Examiner", "https://www.washingtonexaminer.com/news/senate/4817393/schumer-van-hollen-senate-majority-leader/"]]],
+    [["The Baltimore Sun (X)", "https://x.com/baltimoresun/status/2127794821154648414"], ["Washington Examiner", "https://www.washingtonexaminer.com/news/senate/4817393/schumer-van-hollen-senate-majority-leader/"]]],
 ];
 /* ======================================================================== */
 
@@ -3016,8 +3016,8 @@ const SHOT_SEATS_O = {
           { v: p => votingAt(p) - p[1], lo: p => votingAt(p) - p[3], hi: p => votingAt(p) - p[2], c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => (votingAt(p) - p[1]).toFixed(1) }] };
 const SHOT_WIN_O = {
   yMin: 0, yMax: 100, step: 25, fmt: v => v + "%", ref: 50, refLabel: "50%",
-  lines: [{ v: p => simWin(p), c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => simWin(p).toFixed(1) + "%" },
-          { v: p => Math.round(10 * (100 - simWin(p))) / 10, c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => (100 - simWin(p)).toFixed(1) + "%" }] };
+  lines: [{ v: p => simWin(p), c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => p[8] === "result" ? simWin(p) + "%" : simWin(p).toFixed(1) + "%" },
+          { v: p => Math.round(10 * (100 - simWin(p))) / 10, c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => p[8] === "result" ? (100 - simWin(p)) + "%" : (100 - simWin(p)).toFixed(1) + "%" }] };
 function shotHistogram(P, x, y, w, h) {
   const { T } = P, st = simCur, hst = st.hist; let lo = 56, hi = 0;
   for (let k = 0; k <= 56; k++) if (hst[k]) { lo = Math.min(lo, k); hi = Math.max(hi, k); }
@@ -3107,21 +3107,22 @@ function shotSimsDraw() {
     P.rule(y); y += 32;
     // three cards
     const cw = 330, gap = 24, cx0 = (W - 3 * cw - 2 * gap) / 2, ch = 196;
-    const lead = st.sWin >= st.vWin ? 0 : 2;
+    const res = simResultOn() && !locked, rt = res ? simResultTally() : null;
+    const lead = res ? (rt.schumerWon ? 0 : 2) : st.sWin >= st.vWin ? 0 : 2;
     const cards = [["Chuck Schumer", "NY", "#03045E", "#2F6FD0", st.sWin, `Schumer reaches ${NEEDED}`], [null, null, "#8a6fd1", "#8a6fd1", st.tie, "Chance of a tie"], ["Chris Van Hollen", "MD", "#06566B", "#12A6CC", st.vWin, `Van Hollen reaches ${NEEDED}`]];
     for (let i = 0; i < 3; i++) {
       const [nm, s2, ring, col, n, lbl] = cards[i], x = cx0 + i * (cw + gap), mid = x + cw / 2;
       P.rr(x, y, cw, ch, 14, i === lead ? shotTint(col, .07, T.BG) : T.BG, i === lead ? col : T.RULE, i === lead ? 2 : 1.5);
       if (nm) await P.face(nm, s2, ring, mid, y + 44, 28, 3);
       else { P.dot(mid, y + 44, 27, shotTint(ring, .22, T.BG), ring, 3); P.text("28", mid, y + 51, { w: 800, px: 19, color: T.dark ? "#cdbff2" : "#4b3a85", align: "center" }); }
-      P.text(simPct1(n, st.kept) + "%", mid, y + 128, { w: 800, px: 50, color: col, align: "center" });
+      P.text((res ? (i === lead ? "100.0" : "0.0") : simPct1(n, st.kept)) + "%", mid, y + 128, { w: 800, px: 50, color: col, align: "center" });
       P.text(lbl, mid, y + 158, { w: 700, px: 17, align: "center" });
-      P.text(`${simFmt(n)} of ${simFmt(st.kept)} runs`, mid, y + 180, { px: 14.5, color: T.MUTED, align: "center" });
+      P.text(res ? (i === 1 ? `Final vote: ${rt.win}\u2013${rt.lose}` : i === lead ? `Won the vote, ${rt.win}\u2013${rt.lose}` : `Lost the vote, ${rt.lose}\u2013${rt.win}`) : `${simFmt(n)} of ${simFmt(st.kept)} runs`, mid, y + 180, { px: 14.5, color: T.MUTED, align: "center" });
     }
     y += ch + 40;
     const sw = (100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1), vw = (100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1);
     y = P.rich([["In the middle run, Schumer gets "], [`${st.med} votes`, 800], [" to Van Hollen's "], [`${VOTING - st.med}`, 800], [". Most runs (the middle 80%) land between "], [`${st.lo} and ${st.hi}`, 800],
-      [" for Schumer. That's a "], [`${sw}%`, 800, "#2F6FD0"], [" chance for Schumer and "], [`${vw}%`, 800, T.dark ? "#3cc3e2" : "#0e8cab"], [" for Van Hollen."]],
+      [res ? " for Schumer. Before the vote, the runs gave Schumer a " : " for Schumer. That's a "], [`${sw}%`, 800, "#2F6FD0"], [" chance for Schumer and "], [`${vw}%`, 800, T.dark ? "#3cc3e2" : "#0e8cab"], [" for Van Hollen."]],
       W / 2, y, 900, { px: 18, lh: 27, align: "center" });
     if (locked) {
       const ls = Object.entries(simLocks).map(([n, v]) => `${n.split(" ").slice(-1)[0]} → ${v ? "Schumer" : "Van Hollen"}`).join(", ");
@@ -3142,7 +3143,7 @@ function shotSimsDraw() {
 
 /* --- 3. Chance of winning chart on its own --- */
 function shotWinDraw() {
-  const { pts, t0, tEnd } = shotTrendPts();
+  const tp = shotTrendPts(), { t0, tEnd } = tp, pts = simWinPts(tp.pts);
   const last = pts[pts.length - 1].p;
   return async P => {
     const { W, T, PAD } = P;
@@ -4249,14 +4250,16 @@ function simPaint() {
   simCur = SIMV === SIM ? simBase : SIMV.stats({});
   const st = simCur, R = SIM.N_RUNS, locked = Object.keys(simLocks).length > 0;
   // Headline
-  const lead = st.sWin >= st.vWin ? "s" : "v";
+  const res = simResultOn() && !locked, rt = res ? simResultTally() : null;
+  const lead = res ? (rt.schumerWon ? "s" : "v") : st.sWin >= st.vWin ? "s" : "v";
+  const final = (won, tie) => res ? (tie ? "0.0" : won ? "100.0" : "0.0") + "%" : null;
   const card = (cls, big, lbl, n, av) => `<div class="sim-card ${cls}${cls === lead ? " lead" : ""}" data-metric="${cls}" role="button" tabindex="0"><div class="sc-av">${av}</div><span class="big">${big}</span><span class="lbl">${lbl}</span><span class="n">${n}</span><span class="sc-go">Show trend ›</span></div>`;
   simEl("simHead").innerHTML = st.kept ? [
-    card("s", simPct1(st.sWin, st.kept) + "%", `Schumer reaches ${NEEDED}`, `${simFmt(st.sWin)} of ${simFmt(st.kept)} runs`, avatar("Chuck Schumer", "NY", "#03045E", 46)),
-    card("t", simPct1(st.tie, st.kept) + "%", "Chance of a tie", `${VOTING} of ${TOTAL} Democratic Senators will vote.`, `<span class="avatar" style="--av:#8a6fd1;--sz:46px"><span class="av-ini" style="visibility:visible">${VOTING}</span></span>`),
-    card("v", simPct1(st.vWin, st.kept) + "%", `Van Hollen reaches ${NEEDED}`, `${simFmt(st.vWin)} of ${simFmt(st.kept)} runs`, avatar("Chris Van Hollen", "MD", "#06566B", 46)),
+    card("s", final(res && rt.schumerWon) || simPct1(st.sWin, st.kept) + "%", `Schumer reaches ${NEEDED}`, res ? `${rt.schumerWon ? "Won" : "Lost"} the vote, ${rt.schumerWon ? rt.win + "\u2013" + rt.lose : rt.lose + "\u2013" + rt.win}` : `${simFmt(st.sWin)} of ${simFmt(st.kept)} runs`, avatar("Chuck Schumer", "NY", "#03045E", 46)),
+    card("t", final(false, true) || simPct1(st.tie, st.kept) + "%", "Chance of a tie", res ? `Final vote: ${rt.win}\u2013${rt.lose}` : `${VOTING} of ${TOTAL} Democratic Senators will vote.`, `<span class="avatar" style="--av:#8a6fd1;--sz:46px"><span class="av-ini" style="visibility:visible">${VOTING}</span></span>`),
+    card("v", final(res && !rt.schumerWon) || simPct1(st.vWin, st.kept) + "%", `Van Hollen reaches ${NEEDED}`, res ? `${rt.schumerWon ? "Lost" : "Won"} the vote, ${rt.schumerWon ? rt.lose + "\u2013" + rt.win : rt.win + "\u2013" + rt.lose}` : `${simFmt(st.vWin)} of ${simFmt(st.kept)} runs`, avatar("Chris Van Hollen", "MD", "#06566B", 46)),
   ].join("") : `<p class="sim-sub" style="grid-column:1/-1">None of the ${simFmt(R)} runs match every lock you set. Remove one to see results.</p>`;
-  simEl("simMedian").innerHTML = st.kept ? `In the middle run, Schumer gets <b>${st.med} votes</b> to Van Hollen's <b>${VOTING - st.med}</b>. Most runs (the middle 80%) land between <b>${st.lo} and ${st.hi}</b> for Schumer. That's a <b style="color:#2F6FD0">${(100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1)}%</b> chance for Schumer and <b style="color:#0e8cab">${(100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1)}%</b> for Van Hollen.` +
+  simEl("simMedian").innerHTML = st.kept ? `In the middle run, Schumer gets <b>${st.med} votes</b> to Van Hollen's <b>${VOTING - st.med}</b>. Most runs (the middle 80%) land between <b>${st.lo} and ${st.hi}</b> for Schumer. ${res ? "Before the vote, the runs gave Schumer" : "That's"} a <b style="color:#2F6FD0">${(100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1)}%</b> chance for Schumer and <b style="color:#0e8cab">${(100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1)}%</b> for Van Hollen.` +
     (locked ? `<br><span style="color:var(--muted)">All ${simFmt(R)} runs redone as if your locked senators had endorsed on the record. Everyone else keeps their own odds.</span>` : "") : "";
   // Lock chips
   const lk = simEl("simLocks"); lk.hidden = !locked;
@@ -4317,6 +4320,20 @@ function simStamp(label) {   // "Nov. 13, 4 PM" or "Dec. 1" -> hours since Jan 1
   return Date.UTC(2026, SIM_MONTHS[m[1]], +m[2], h, +(m[4] || 0)) / 3600000;
 }
 const simWin = p => p[4] + p[6] / 2;   // no rounding: the chart shows this to one decimal, the same as the headline
+// After the leader vote (LEADER_RESULT), the headline odds and the chance-of-winning line show the real result.
+// The 11,111 runs, the projected-votes chart, the histogram and every senator's odds stay as they were.
+function simResultOn() { return typeof LEADER_RESULT !== "undefined" && !!LEADER_RESULT && simStamp(LEADER_RESULT.when) != null; }
+function simResultTally() { const [a, b] = LEADER_RESULT.tally.split("-").map(Number); return { win: a, lose: b, schumerWon: LEADER_RESULT.winner === "Chuck Schumer" }; }
+function simResultPt() {
+  const r = simResultTally(), sv = r.schumerWon ? r.win : r.lose;
+  return [LEADER_RESULT.when, sv, sv, sv, r.schumerWon ? 100 : 0, r.schumerWon ? 0 : 100, 0,
+    `Final vote: ${LEADER_RESULT.winner} elected Senate Majority Leader, ${r.win}\u2013${r.lose}.`, "result"];
+}
+function simWinPts(pts) {   // pts: [{ p, t }]. Checks after the vote are dropped and the result becomes the last point.
+  if (!simResultOn()) return pts;
+  const tr = simStamp(LEADER_RESULT.when);
+  return pts.filter(q => q.t < tr).concat([{ p: simResultPt(), t: tr }]);
+}
 // Trend points: 56 voters before Nov. 30, 7 PM, 55 from 7 PM (Murphy out), and 54 from 8:30 PM (Klobuchar out too).
 const votingAt = p => { const t = simStamp(p[0]); if (t == null) return TOTAL; return t >= simStamp("Nov. 30, 8:30 PM") ? VOTING : t >= simStamp("Nov. 30, 7 PM") ? TOTAL - 1 : TOTAL; };   // a 28-28 tie counts as a coin flip
 let simTrendClose = null;
@@ -4329,12 +4346,19 @@ function simTrend() {
     yMin: 16, yMax: 40, step: 4, fmt: v => v, ref: NEEDED - 0.5, refLabel: `${NEEDED} to win`,
     lines: [{ v: p => p[1], lo: p => p[2], hi: p => p[3], c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => p[1].toFixed(1) },
             { v: p => votingAt(p) - p[1], lo: p => votingAt(p) - p[3], hi: p => votingAt(p) - p[2], c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => (votingAt(p) - p[1]).toFixed(1) }] });
-  simDrawTrend("simTrendWin", pts2, t0, tEnd, {
+  simDrawTrend("simTrendWin", simWinPts(pts2), t0, tEnd, {
     yMin: 0, yMax: 100, step: 25, fmt: v => v + "%", ref: 50, refLabel: "50%",
-    lines: [{ v: p => simWin(p), c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => simWin(p).toFixed(1) + "%" },
-            { v: p => Math.round(10 * (100 - simWin(p))) / 10, c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => (100 - simWin(p)).toFixed(1) + "%" }] });
+    lines: [{ v: p => simWin(p), c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => p[8] === "result" ? simWin(p) + "%" : simWin(p).toFixed(1) + "%" },
+            { v: p => Math.round(10 * (100 - simWin(p))) / 10, c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => p[8] === "result" ? (100 - simWin(p)) + "%" : (100 - simWin(p)).toFixed(1) + "%" }] });
 }
 function simTip(p) {
+  if (p[8] === "result") {
+    const r = simResultTally(), sv = r.schumerWon ? r.win : r.lose, vv = r.schumerWon ? r.lose : r.win;
+    return `<b>${p[0]} \u00b7 Final vote</b>
+    <div class="tt-row"><i style="background:#2F6FD0"></i>Schumer<span>${p[4].toFixed(1)}%</span><span>${sv} votes</span></div>
+    <div class="tt-row"><i style="background:#12A6CC"></i>Van Hollen<span>${p[5].toFixed(1)}%</span><span>${vv} votes</span></div>
+    <div class="tt-note">${p[7]}</div>`;
+  }
   const w = simWin(p), note = p[7] || "";
   return `<b>${p[0]}</b>
     <div class="tt-row"><i style="background:#2F6FD0"></i>Schumer<span>${w.toFixed(1)}%</span><span>${p[1].toFixed(1)} votes</span></div>
