@@ -983,6 +983,7 @@
     </header>
     <hr>
     <section class="sim-head" id="simHead"></section>
+    <section class="sim-metric" id="simMetric" hidden><p class="sim-sub" id="simMetricTitle"></p><div class="trend" id="simMetricChart"></div></section>
     <p class="sim-median" id="simMedian"></p>
     <div class="sim-locks" id="simLocks" hidden></div>
     <hr>
@@ -4157,7 +4158,7 @@ function simPaint() {
   const st = simCur, R = SIM.N_RUNS, locked = Object.keys(simLocks).length > 0;
   // Headline
   const lead = st.sWin >= st.vWin ? "s" : "v";
-  const card = (cls, big, lbl, n, av) => `<div class="sim-card ${cls}${cls === lead ? " lead" : ""}"><div class="sc-av">${av}</div><span class="big">${big}</span><span class="lbl">${lbl}</span><span class="n">${n}</span></div>`;
+  const card = (cls, big, lbl, n, av) => `<div class="sim-card ${cls}${cls === lead ? " lead" : ""}" data-metric="${cls}" role="button" tabindex="0"><div class="sc-av">${av}</div><span class="big">${big}</span><span class="lbl">${lbl}</span><span class="n">${n}</span></div>`;
   simEl("simHead").innerHTML = st.kept ? [
     card("s", simPct(st.sWin, st.kept) + "%", `Schumer reaches ${NEEDED}`, `${simFmt(st.sWin)} of ${simFmt(st.kept)} runs`, avatar("Chuck Schumer", "NY", "#03045E", 46)),
     card("t", simPct(st.tie, st.kept) + "%", "Chance of a tie", `${VOTING} of ${TOTAL} Democratic Senators will vote.`, `<span class="avatar" style="--av:#8a6fd1;--sz:46px"><span class="av-ini" style="visibility:visible">${VOTING}</span></span>`),
@@ -4249,6 +4250,25 @@ function simTip(p) {
     <div class="tt-sub">Middle 80% of runs: Schumer ${p[2]}–${p[3]} votes</div>
     ${note ? `<div class="tt-note">${note.length > 280 ? note.slice(0, 277).replace(/\s+\S*$/, "") + "…" : note}</div>` : ""}`;
 }
+const SIM_METRICS = {
+  s: { title: "Schumer reaches 28", line: { v: p => p[4], c: "#2F6FD0", who: ["Chuck Schumer", "NY", "#03045E"], tag: p => p[4].toFixed(1) + "%" }, o: { yMin: 0, yMax: 100, step: 25, fmt: v => v + "%", ref: 50, refLabel: "50%" } },
+  t: { title: "Chance of a tie", line: { v: p => p[6], c: "#8a6fd1", tag: p => p[6].toFixed(1) + "%" }, o: { yMin: 0, yMax: 10, step: 2, fmt: v => v + "%", ref: 0, refLabel: "", noPics: true } },
+  v: { title: "Van Hollen reaches 28", line: { v: p => p[5], c: "#12A6CC", who: ["Chris Van Hollen", "MD", "#06566B"], tag: p => p[5].toFixed(1) + "%" }, o: { yMin: 0, yMax: 100, step: 25, fmt: v => v + "%", ref: 50, refLabel: "50%" } },
+};
+let simMetricOpen = null;
+// Click a stat card to see that number from the first check to the vote
+function simShowMetric(key) {
+  const box = simEl("simMetric");
+  if (simMetricOpen === key) { box.hidden = true; simMetricOpen = null; return; }
+  simMetricOpen = key;
+  const M = SIM_METRICS[key];
+  box.hidden = false;
+  simEl("simMetricTitle").textContent = `${M.title}, from the first check to the vote`;
+  const pts = SIM_HISTORY.filter(p => simStamp(p[0]) != null);
+  simDrawTrend("simMetricChart", pts.map(p => ({ p, t: simStamp(p[0]) })), simStamp(pts[0][0]), simStamp("Dec. 1, 9:30 AM"), { ...M.o, lines: [M.line] });
+}
+simEl("simHead").addEventListener("click", e => { const c = e.target.closest("[data-metric]"); if (c) simShowMetric(c.dataset.metric); });
+simEl("simHead").addEventListener("keydown", e => { const c = e.target.closest("[data-metric]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); simShowMetric(c.dataset.metric); } });
 function simDrawTrend(id, pts, t0, tEnd, o) {
   const el = simEl(id), narrowW = el.clientWidth > 0 && el.clientWidth < 560;
   const W = Math.max(300, Math.round(el.clientWidth) || 760), H = narrowW ? 230 : 270, L = narrowW ? 34 : 40, R = narrowW ? 62 : 70, T = 14, B = 30;
