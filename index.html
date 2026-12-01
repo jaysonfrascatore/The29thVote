@@ -529,11 +529,14 @@
   .pv-seg:first-child { border-radius: 6px 0 0 6px; } .pv-seg:last-child { border-radius: 0 6px 6px 0; }
   .pv-seg.s { background: var(--pS); } .pv-seg.v { background: var(--pV); color: #06313d; }
   .pv-seg.n { background: var(--pN); color: var(--ink); }
-  .pv-chamber { max-width: 760px; margin: 0 auto; }
+  .pv-chamber-sec { max-width: 1000px; }
+  .pv-chamber { max-width: 1000px; margin: 0 auto; }
   .pv-chamber svg { width: 100%; height: auto; display: block; overflow: visible; }
   .pvm { cursor: default; outline: none; }
   .pvm:hover circle:last-of-type, .pvm:focus circle:last-of-type { filter: brightness(1.1); }
   .pvm.nv { filter: grayscale(1); opacity: .5; }
+  .pvm-base { fill: color-mix(in srgb, var(--c) 22%, var(--bgx, #fff)); }
+  html.dark .pvm-base { fill: color-mix(in srgb, var(--c) 30%, #1b1f24); }
   .pv-ch-big { font: 800 54px/1 "Inter", system-ui, sans-serif; fill: var(--ink); letter-spacing: -.02em; }
   .pv-ch-sub { font: 500 20px/1 "Inter", system-ui, sans-serif; fill: var(--muted); }
   .pv-ch-key i.ring { background: transparent; border: 2.5px solid; border-radius: 50%; box-sizing: border-box; }
@@ -3421,6 +3424,50 @@ function shotAnalysisDraw() {
   };
 }
 
+/* --- Post-Vote seat chart with photos --- */
+function shotChamberDraw() {
+  const { out, mathDone, d } = pvVoteStatus(), map = pvSeatMap();
+  const PINK = OTHER_VOTE_COLOR, YEL = MATH_CONFIRMED_COLOR;
+  return async P => {
+    const { W, T, PAD, g } = P;
+    let y = shotHeader(P, { title: "Every senator and how they voted",
+      sub: `${LEADER_RESULT.winner} won the Dec. 1 secret ballot ${d.S}–${d.V}${d.other ? "–" + d.other : ""}. A ring shows that we know how a senator voted.` });
+    P.rule(y); y += 24;
+    const k = (W - 2 * PAD) / 820, ox = PAD, oy = y, R = 0.066 * SCALE * k;
+    for (let i = 0; i < map.length; i++) {
+      const m = map[i]; if (!m) continue;
+      const st = seats[i], x = ox + (CX + st.r * SCALE * Math.cos(st.theta)) * k, yy = oy + (CY - st.r * SCALE * Math.sin(st.theta)) * k;
+      const [name, stt] = m.p, v = out[name], nv = NOT_VOTING.includes(name);
+      const col = v && v.how === "confirmed" && !["Schumer", "Van Hollen"].includes(v.vote) ? PINK : COLORS[m.cat] || "#B8BDC4";
+      if (nv) { g.save(); g.globalAlpha = .45; g.filter = "grayscale(1)"; }
+      await P.face(name, stt, col, x, yy, R, 3.2);
+      if (nv) g.restore();
+      if (v) P.dot(x, yy, R + 4.5, null, v.how === "math" ? YEL : "#2e9e5b", 3.2);
+      if (isWinner(name)) {
+        const bx = x + R * .72, by = yy + R * .72;
+        P.dot(bx, by, 11, "#1f9d55", T.BG, 3);
+        if (!P.measure) { g.save(); g.strokeStyle = "#fff"; g.lineWidth = 2.8; g.lineCap = "round"; g.lineJoin = "round";
+          g.beginPath(); g.moveTo(bx - 4.6, by + .3); g.lineTo(bx - 1.5, by + 3.6); g.lineTo(bx + 5, by - 3.3); g.stroke(); g.restore(); }
+      }
+    }
+    P.text(`${d.S}–${d.V}${d.other ? "–" + d.other : ""}`, W / 2, oy + 380 * k, { w: 800, px: 70, align: "center" });
+    P.text("Final vote", W / 2, oy + 408 * k, { w: 500, px: 22, color: T.MUTED, align: "center" });
+    y = oy + 440 * k + 30;
+    const cats = ["Support", "Unclear", "No public position", "Will not support", "Support Van Hollen"];
+    y = shotLegend(P, y, cats.map(c => [L(c), COLORS[c]]).concat(d.other ? [[`Voted ${d.otherNames.join(", ")}`, PINK]] : [])) + 16;
+    // ring key
+    const items = [["Confirmed vote", "#2e9e5b"], ["Mathematically confirmed Schumer", YEL]], px = 14, gap = 26;
+    const ws = items.map(([t]) => 22 + P.width(t, 400, px)), tot = ws.reduce((a, b) => a + b, 0) + gap;
+    let x = (W - tot) / 2;
+    items.forEach(([t, c], i) => { P.dot(x + 7, y - 5, 6.5, null, c, 2.6); P.text(t, x + 22, y, { px, color: T.MUTED }); x += ws[i] + gap; });
+    y += 30;
+    const status = mathDone
+      ? "Every Van Hollen vote is accounted for, so everyone else who voted is a mathematically confirmed Schumer vote."
+      : `${d.cvV.length} of ${d.V} Van Hollen votes are known${d.other ? `, along with ${d.CVo.length} vote for ${d.otherNames.join(", ")}` : ""}. ${NOT_VOTING.join(" and ")} did not vote.`;
+    return shotFooter(P, y, status);
+  };
+}
+
 /* --- 3. Chance of winning chart on its own --- */
 function shotWinDraw() {
   const tp = shotTrendPts(), { t0, tEnd } = tp, pts = simWinPts(tp.pts);
@@ -3559,6 +3606,10 @@ const SHOT_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // Chance of winning: its own button beside the heading
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#pvChamberShot"); if (!b) return;
+  e.stopPropagation(); shotShow(shotChamberDraw(), "post-vote-seats", b);
+});
 document.getElementById("winShot").addEventListener("click", e => { e.stopPropagation(); if (!SIM) return; shotShow(shotWinDraw(), "chance-of-winning", e.currentTarget); });
 // Senator trend page: button next to "Back to simulations"
 document.addEventListener("click", e => {
@@ -5428,9 +5479,9 @@ function pvChamber() {
     const tip = `${name} (${stt}): ` + (nv ? "did not vote" : v ? `voted ${v.vote}${v.how === "math" ? " (mathematically confirmed)" : " (confirmed)"}` : `${L(m.cat)} on the tracker, vote not known`);
     g += `<g class="pvm${nv ? " nv" : ""}" tabindex="0" aria-label="${esc(tip)}"><title>${esc(tip)}</title>
       <clipPath id="pvc${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R - 1).toFixed(1)}"/></clipPath>
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}" fill="${col}" opacity=".28"/>
-      <text x="${x.toFixed(1)}" y="${(y + R * .32).toFixed(1)}" text-anchor="middle" font-size="${(R * .8).toFixed(1)}" font-weight="700" fill="${col}">${ini}</text>
-      <image href="${encodeURI(photoFile(name, stt))}" x="${(x - R).toFixed(1)}" y="${(y - R).toFixed(1)}" width="${(2 * R).toFixed(1)}" height="${(2 * R).toFixed(1)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#pvc${i})" onerror="this.remove()"/>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}" class="pvm-base" style="--c:${col}"/>
+      <text x="${x.toFixed(1)}" y="${(y + R * .32).toFixed(1)}" text-anchor="middle" font-size="${(R * .8).toFixed(1)}" font-weight="700" fill="${col}" style="display:none">${ini}</text>
+      <image href="${encodeURI(photoFile(name, stt))}" x="${(x - R).toFixed(1)}" y="${(y - R).toFixed(1)}" width="${(2 * R).toFixed(1)}" height="${(2 * R).toFixed(1)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#pvc${i})" onerror="this.previousElementSibling.style.display='';this.remove()"/>
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R - 1.2).toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.6"/>
       ${v ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R + 3.4).toFixed(1)}" fill="none" stroke="${v.how === "math" ? YEL : "#2e9e5b"}" stroke-width="2.6"/>` : ""}
       ${isWinner(name) ? `<g transform="translate(${(x + R * .72).toFixed(1)} ${(y + R * .72).toFixed(1)})"><circle r="8.5" fill="#1f9d55" stroke="var(--bgx, #fff)" stroke-width="2"/><path d="M-3.6 .2l2.4 2.5 5-5.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
@@ -5523,7 +5574,7 @@ function renderAnalysis() {
     <hr>
     <section class="pv-sec"><h2>How the simulations did</h2><p class="sub">The 11,111 runs as they stood before the vote.</p>${simT}</section>
     <hr>
-    <section class="pv-sec pv-chamber-sec"><h2>Every senator and how they voted</h2>
+    <section class="pv-sec pv-chamber-sec"><h2>Every senator and how they voted <button type="button" class="mini-shot" id="pvChamberShot" title="Screenshot this chart">${SHOT_ICON}<span class="lbl">Screenshot</span></button></h2>
       <p class="sub">The same seats as the Latest Tracker, with each senator's photo. A ring shows that we know how they voted.</p>
       ${pvChamber()}
     </section>`;
