@@ -1176,23 +1176,23 @@ const SENATORS = {
 // Senators with no public position yet (shown as a plain list, sorted by state). Move a name out of here when they go on the record.
 const NO_POSITION = [
   ["Adam Schiff", "CA"],
-  ["Chris Murphy", "CT", "", "His office says he won't take part in the Dec. 1 vote while he focuses on rehabilitation."],
+  ["Chris Murphy", "CT", "", "Will not be voting in the Dec. 1 leader election due to health reasons."],
   ["Amy Klobuchar", "MN", "\u2020", "Elected Minnesota governor, so her seat will go to an appointee. Hasn't said publicly where she stands on Schumer."],
 ];
 const NO_POSITION_DEFAULT = "Hasn't said publicly whether they'll back Schumer for majority leader.";
 const NO_POSITION_NOTE = "\u2020 Elected Minnesota governor. Her seat will go to an appointee.";
 
 /* Previous snapshot for the "On the Record" box, plus who moved since then */
-const PREV = { "Support": 16, "Unclear": 29, "No public position": 2, "Will not support": 2, "Support Van Hollen": 7 };
-const PREV_LABEL = "Change since Nov. 25, 1:45 PM";
+const PREV = { "Support": 17, "Unclear": 28, "No public position": 2, "Will not support": 2, "Support Van Hollen": 7 };
+const PREV_LABEL = "Change since Nov. 30, 5 PM";
 // When the senators in MOVERS moved (short form, e.g. "Nov. 12, 9 AM"). LAST_UPDATED at the top is the time of the
 // latest check, even when that check found no change; if the two differ, the page says there was no change.
-const LAST_MOVE = "Nov. 25, 3:45 PM";
+const LAST_MOVE = "Nov. 30, 7 PM";
 // Date of the closed-door leader vote. Set movedUp to true only if reputable outlets report the vote was moved earlier (and update date).
 const LEADER_VOTE = { date: "Dec. 1", movedUp: false };
 // Each move: [name, moved FROM, moved TO]. Listed in the order they happened; the page animates them one at a time.
 const MOVERS = [
-  ["Mark Warner (VA)", "Unclear", "Support"],
+  ["Chris Murphy (CT)", "Unclear", "No public position"],
 ];
 
 // Previous Updates timeline. One entry per update that moved anyone, oldest first; add new entries at the END.
@@ -1272,6 +1272,9 @@ const HISTORY = [
   ]],
   ["Nov. 25, 3:45 PM", "", [
     ["Mark Warner", "VA", "Unclear", "Support", "Said \"nobody worked harder than Chuck Schumer to secure this historic majority, and he has earned my vote to serve another two years as leader,\" Punchbowl News' Andrew Desiderio reported on X."],
+  ]],
+  ["Nov. 30, 7 PM", "7 PM check", [
+    ["Chris Murphy", "CT", "Unclear", "No public position", "Will not be voting in the Dec. 1 leader election due to health reasons."],
   ]],
 ];
 
@@ -1447,7 +1450,6 @@ const DC_PHONES = {
   "Cory Booker": "3224",
   "Raphael Warnock": "3643",
   "Elizabeth Warren": "4543",
-  "Chris Murphy": "4041",
   "Jon Ossoff": "3521",
   "Ben Ray Luján": "6621",
   "Alex Padilla": "3553",
@@ -2186,6 +2188,7 @@ const nopos = document.getElementById("nopos");
 const tip = document.getElementById("tip");
 const chamber = document.getElementById("chamber");
 function callRow(name, isElect, hint = true) {
+  if (NOT_VOTING.includes(name)) return "";
   const ext = DC_PHONES[name];
   const num = ext || SWITCHBOARD;
   const pretty = "(202) 224-" + num;
@@ -3022,7 +3025,7 @@ function shotSimsDraw() {
     y += ch + 40;
     const sw = (100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1), vw = (100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1);
     y = P.rich([["In the middle run, Schumer gets "], [`${st.med} votes`, 800], [" to Van Hollen's "], [`${VOTING - st.med}`, 800], [". Most runs (the middle 80%) land between "], [`${st.lo} and ${st.hi}`, 800],
-      [" for Schumer. Counting a tie as a coin flip, that's a "], [`${sw}%`, 800, "#2F6FD0"], [" chance for Schumer and "], [`${vw}%`, 800, T.dark ? "#3cc3e2" : "#0e8cab"], [" for Van Hollen."]],
+      [" for Schumer. That's a "], [`${sw}%`, 800, "#2F6FD0"], [" chance for Schumer and "], [`${vw}%`, 800, T.dark ? "#3cc3e2" : "#0e8cab"], [" for Van Hollen."]],
       W / 2, y, 900, { px: 18, lh: 27, align: "center" });
     if (locked) {
       const ls = Object.entries(simLocks).map(([n, v]) => `${n.split(" ").slice(-1)[0]} → ${v ? "Schumer" : "Van Hollen"}`).join(", ");
@@ -3256,7 +3259,7 @@ const BY_ID = Object.fromEntries(ROSTER.map(r => [r.id, r]));
 // The two candidates vote for themselves and can't be changed
 const SELF = ROSTER.find(r => r.name === "Chuck Schumer");
 const VHSELF = ROSTER.find(r => r.name === "Chris Van Hollen");
-const LOCKED = { ...(SELF ? { [SELF.id]: "yes" } : {}), ...(VHSELF ? { [VHSELF.id]: "no" } : {}) };
+const LOCKED = { ...(SELF ? { [SELF.id]: "yes" } : {}), ...(VHSELF ? { [VHSELF.id]: "no" } : {}), ...Object.fromEntries(ROSTER.filter(r => NOT_VOTING.includes(r.name)).map(r => [r.id, "none"])) };
 // Senators already publicly backing one of them start out filled in
 const seedOf = r => r.tracker === "Support" ? "yes" : r.tracker === "Support Van Hollen" ? "no" : null;
 const SEEDED = ROSTER.filter(r => !LOCKED[r.id] && seedOf(r));
@@ -3546,7 +3549,7 @@ function renderPredLists(c) {
   document.getElementById("pLists").innerHTML = gs.map((g, i) => `
     <div class="pcol" style="--span:${cols[i]}">
       <h2><span class="big" style="color:${g.color}">${g.list.length}</span><span class="lbl">${g.label}</span></h2>
-      <ul style="columns:${cols[i]}">${g.list.map(r => `<li data-id="${r.id}" title="${LOCKED[r.id] ? "Running for leader" : "Change your pick"}"${LOCKED[r.id] ? ' class="locked"' : ""}><i class="ndot" style="background:${PRED[g.k].color}"></i>${r.name} (${r.st})${r.elect ? "*" : ""}</li>`).join("") || `<li class="empty">No one yet</li>`}</ul>
+      <ul style="columns:${cols[i]}">${g.list.map(r => `<li data-id="${r.id}" title="${NOT_VOTING.includes(r.name) ? "Not voting" : LOCKED[r.id] ? "Running for leader" : "Change your pick"}"${LOCKED[r.id] ? ' class="locked"' : ""}><i class="ndot" style="background:${PRED[g.k].color}"></i>${r.name} (${r.st})${r.elect ? "*" : ""}</li>`).join("") || `<li class="empty">No one yet</li>`}</ul>
     </div>`).join("");
 }
 document.getElementById("pLists").addEventListener("click", e => {
@@ -4048,7 +4051,7 @@ const SIM_HISTORY = [
   ["Nov. 30, 4 PM", 31.62, 26, 37, 78, 15.6, 6.5, "No change in public positions."],
   ["Nov. 30, 5 PM", 31.62, 26, 37, 78, 15.6, 6.5, "No change in public positions."],
   ["Nov. 30, 6 PM", 31.62, 26, 37, 78, 15.6, 6.5, "No change in public positions."],
-  ["Nov. 30, 7 PM", 31.62, 26, 37, 78, 15.6, 6.5, "No change in public positions."],
+  ["Nov. 30, 7 PM", 31.17, 26, 36, 82.4, 17.6, 0, "Chris Murphy moved from Unclear to No public position: he will not vote in the Dec. 1 leader election due to health reasons. 55 senators now vote, so 28 wins."],
 ];
 
 /* ---------- Simulations tab ---------- */
@@ -4142,10 +4145,10 @@ function simPaint() {
   const card = (cls, big, lbl, n, av) => `<div class="sim-card ${cls}${cls === lead ? " lead" : ""}"><div class="sc-av">${av}</div><span class="big">${big}</span><span class="lbl">${lbl}</span><span class="n">${n}</span></div>`;
   simEl("simHead").innerHTML = st.kept ? [
     card("s", simPct(st.sWin, st.kept) + "%", `Schumer reaches ${NEEDED}`, `${simFmt(st.sWin)} of ${simFmt(st.kept)} runs`, avatar("Chuck Schumer", "NY", "#03045E", 46)),
-    card("t", simPct(st.tie, st.kept) + "%", "Chance of a tie", `${VOTING} voters, so no ties`, `<span class="avatar" style="--av:#8a6fd1;--sz:46px"><span class="av-ini" style="visibility:visible">${VOTING}</span></span>`),
+    card("t", simPct(st.tie, st.kept) + "%", "Chance of a tie", `${VOTING} of ${TOTAL} Democratic Senators will vote.`, `<span class="avatar" style="--av:#8a6fd1;--sz:46px"><span class="av-ini" style="visibility:visible">${VOTING}</span></span>`),
     card("v", simPct(st.vWin, st.kept) + "%", `Van Hollen reaches ${NEEDED}`, `${simFmt(st.vWin)} of ${simFmt(st.kept)} runs`, avatar("Chris Van Hollen", "MD", "#06566B", 46)),
   ].join("") : `<p class="sim-sub" style="grid-column:1/-1">None of the ${simFmt(R)} runs match every lock you set. Remove one to see results.</p>`;
-  simEl("simMedian").innerHTML = st.kept ? `In the middle run, Schumer gets <b>${st.med} votes</b> to Van Hollen's <b>${VOTING - st.med}</b>. Most runs (the middle 80%) land between <b>${st.lo} and ${st.hi}</b> for Schumer. Counting a tie as a coin flip, that's a <b style="color:#2F6FD0">${(100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1)}%</b> chance for Schumer and <b style="color:#0e8cab">${(100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1)}%</b> for Van Hollen.` +
+  simEl("simMedian").innerHTML = st.kept ? `In the middle run, Schumer gets <b>${st.med} votes</b> to Van Hollen's <b>${VOTING - st.med}</b>. Most runs (the middle 80%) land between <b>${st.lo} and ${st.hi}</b> for Schumer. That's a <b style="color:#2F6FD0">${(100 * (st.sWin + st.tie / 2) / st.kept).toFixed(1)}%</b> chance for Schumer and <b style="color:#0e8cab">${(100 * (st.vWin + st.tie / 2) / st.kept).toFixed(1)}%</b> for Van Hollen.` +
     (locked ? `<br><span style="color:var(--muted)">All ${simFmt(R)} runs redone as if your locked senators had endorsed on the record. Everyone else keeps their own odds.</span>` : "") : "";
   // Lock chips
   const lk = simEl("simLocks"); lk.hidden = !locked;
@@ -4609,6 +4612,7 @@ function simMethod() {
     <p>The <b>strength</b> is how solid that one piece of evidence is, from 0.25 (one outlet's read, or an old statement) to 1 (said it themselves, holds the post, or is on the bill). A factor's points are <b>weight × strength</b>, counted as plus for Schumer and minus for Van Hollen. For example, a senator who said on the record they'll back Schumer gets 2.00 × 1 = <b>+2.00</b>. One who said they won't back Schumer but hasn't picked Van Hollen gets 2.00 × 0.75 = <b>−1.50</b>. A Medicare for All cosponsor gets 0.50 × 0.5 = <b>−0.25</b>. The points in each senator's "Why" list are already multiplied out.</p>
     <p>A senator's score is all their points added up. A score turns into odds with a logistic curve (steepness ${S.k}), capped at ${Math.round(S.ceiling * 100)}% and ${Math.round(S.floor * 100)}% because the ballot is secret. Schumer and Van Hollen always vote for themselves.</p>
     <p>Each run also draws shared swings: one for the whole caucus, one for senators tied to the progressive wing (Medicare for All, "Fight Club"), one for senators tied to leadership (party posts, committee gavels, Schumer recruits), and one for each state's pair. Locking a senator swaps their public-stance line for a full on-record endorsement (+2.00 or −2.00) and redoes every run with the same seed, so they're scored like any senator who has endorsed, still capped at ${Math.round(S.ceiling * 100)}%, and nobody else's odds change. The runs use a fixed seed, so everyone sees the same ${simFmt(SIM.N_RUNS)}.</p>
+    <p><b>Chris Murphy</b> is locked at 100% not voting, so he is removed from every run. That leaves 55 senators voting, and 28 wins.</p>
     <p>The vote is set for <b>${LEADER_VOTE.date}</b>. If it gets moved up, every senator except the two candidates gets a small nudge toward Schumer, worth about <b>1.25 votes</b> in total, since an earlier vote leaves less time for defections and reads as a show of confidence.${LEADER_VOTE.movedUp ? " <b>That nudge is on now.</b>" : ""}</p>
     <p>The two charts at the top go back to the tracker's launch on Nov. 11. Earlier points were rebuilt from each senator's tracker position at that hour, using the same factors and weights, and only at times inside the hourly check window (8 AM to 1 AM through Nov. 14, 9 AM to midnight since). With 55 voters, a tie is impossible.</p>`;
 }
