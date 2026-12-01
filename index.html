@@ -507,7 +507,9 @@
   .pv-hero .avatar { margin: 0 auto 10px; }
   .pv-hero h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
   .pv-score { display: flex; justify-content: center; align-items: baseline; gap: 14px; margin: 10px 0 4px; font-weight: 800; font-size: 54px; line-height: 1; letter-spacing: -.02em; }
-  .pv-score .s { color: var(--pS); } .pv-score .v { color: var(--pV); } .pv-score .dash { color: var(--muted); font-weight: 500; font-size: 40px; }
+  .pv-score .s { color: var(--pS); } .pv-score .v { color: var(--pV); } .pv-score .o { color: #FF499E; }
+  .pv-callout { max-width: 560px; margin: 12px auto 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; font-weight: 600;
+    background: color-mix(in srgb, #FF499E 9%, transparent); border: 1.5px solid color-mix(in srgb, #FF499E 55%, transparent); color: var(--ink); } .pv-score .dash { color: var(--muted); font-weight: 500; font-size: 40px; }
   .pv-score small { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--ink); margin-top: 6px; }
   .pv-meta { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
   .pv-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -1356,6 +1358,7 @@ const CONFIRMED_VOTES = {
   "Josh Turek": ["Tammy Duckworth", "Voted for neither candidate. He cast his ballot for Sen. Tammy Duckworth for majority leader, Avani Kalra reported on X.", ["Avani Kalra on X", "https://x.com/avanidkalra/status/2127801948984238149"]],
 };
 const OTHER_VOTE_COLOR = "#FF499E";   // votes for someone other than Schumer or Van Hollen
+const OTHER_VOTE_NOTE = "Josh Turek told reporters that he voted for Tammy Duckworth for Senate Majority Leader. This is an unexpected move and was never a part of the simulations leading up to the vote.";
 // Each move: [name, moved FROM, moved TO]. Listed in the order they happened; the page animates them one at a time.
 const MOVERS = [
   ["Josh Turek (IA)", "Unclear", "Will not support"],
@@ -1617,13 +1620,13 @@ const NEWS = [
     [["Ed Markey (X)", "https://x.com/senmarkey/status/2127793656044093583"], ["Al Jazeera", "https://www.aljazeera.com/news/2026/12/1/democrats-pick-old-guard-schumer-in-senate-majority-leader-race"]]],
   ["Dec. 1", "11:45 AM", "movement", "Turek voted for Duckworth, not Schumer or Van Hollen",
     "Sen.-elect Josh Turek of Iowa voted for neither candidate. He cast his ballot for Sen. Tammy Duckworth for majority leader.",
-    "Turek moved from Unclear to Opposing Schumer, no pick yet, since he backed neither candidate. He's shown in pink on the Post-Vote Analysis tab.",
+    "Turek moved from Unclear to Opposing Schumer, since he backed neither candidate. He's shown in pink on the Post-Vote Analysis tab.",
     [["Avani Kalra (X)", "https://x.com/avanidkalra/status/2127801948984238149"]]],
 ];
 /* ======================================================================== */
 
 /* ---------- Display names for the categories (data keys stay the same) ---------- */
-const LABEL = { "Support": "Support Schumer", "Unclear": "Unclear", "No public position": "No public position", "Will not support": "Opposing Schumer, no pick yet", "Support Van Hollen": "Support Van Hollen" };
+const LABEL = { "Support": "Support Schumer", "Unclear": "Unclear", "No public position": "No public position", "Will not support": "Opposing Schumer", "Support Van Hollen": "Support Van Hollen" };
 const L = c => LABEL[c] || c;
 
 
@@ -2393,7 +2396,7 @@ lists.innerHTML = `
   <div class="col unclear-a"><ul>${SENATORS["Unclear"].slice(0, half).map((_, i) => li("Unclear", i)).join("")}</ul></div>
   <div class="col unclear-b"><ul>${SENATORS["Unclear"].slice(half).map((_, i) => li("Unclear", i + half)).join("")}</ul></div>
   <div class="col oppose"><ul>${(SENATORS["Support Van Hollen"] || []).map((_, i) => li("Support Van Hollen", i)).join("")}</ul>
-    <h3 class="nopick"><b class="big" data-big="Will not support">${counts["Will not support"]}</b>Opposing Schumer, no pick yet</h3>
+    <h3 class="nopick"><b class="big" data-big="Will not support">${counts["Will not support"]}</b>Opposing Schumer</h3>
     <ul>${SENATORS["Will not support"].map((_, i) => li("Will not support", i)).join("")}</ul></div>
   <div class="ldiv ldiv-1" aria-hidden="true"></div><div class="ldiv ldiv-2" aria-hidden="true"></div>`;
 
@@ -2637,7 +2640,7 @@ function trackerShareSpec() {
       { label: L("Support"), n: counts["Support"], color: COLORS["Support"], names: SENATORS["Support"].map(name) },
       { label: "Unclear", n: counts["Unclear"], color: COLORS["Unclear"], names: SENATORS["Unclear"].map(name) },
       { label: L("Support Van Hollen"), n: counts["Support Van Hollen"], color: COLORS["Support Van Hollen"], names: (SENATORS["Support Van Hollen"] || []).map(name) },
-      { label: "Opposing Schumer, no pick", n: counts["Will not support"], color: TEXT_COLORS["Will not support"], names: SENATORS["Will not support"].map(name),
+      { label: "Opposing Schumer", n: counts["Will not support"], color: TEXT_COLORS["Will not support"], names: SENATORS["Will not support"].map(name),
         // No public position sits right under the opposing list in the same column
         sub: { label: "No public position", n: counts["No public position"], color: TEXT_COLORS["No public position"], dot: COLORS["No public position"],
                names: NOPOS_SORTED.map(p => `${p[0]} (${p[1]})${p[2] || ""}`) } },
@@ -5099,7 +5102,7 @@ function renderHistory() {
   });
   const ok = CATS.every(c => (run[c] || 0) === counts[c]);   // only show totals if the log adds up to today's chart
   const totals = c => `<b>${c["Support"]} of ${NEEDED}</b> for Schumer · ` + (c._vh
-    ? `${c["Support Van Hollen"]} for Van Hollen · ${c["Unclear"]} unclear · ${c["Will not support"]} opposing Schumer with no pick · `
+    ? `${c["Support Van Hollen"]} for Van Hollen · ${c["Unclear"]} unclear · ${c["Will not support"]} opposing Schumer · `
     : `${c["Unclear"]} unclear · ${c["Will not support"]} opposing Schumer · `) + `${c["No public position"]} no public position`;
   let h = "";
   HISTORY.map((e, i) => [e, i]).reverse().forEach(([[when, kind, moves, note, nst], i]) => {
@@ -5298,15 +5301,16 @@ function renderAnalysis() {
     <section class="pv-hero">
       ${avatar(LEADER_RESULT.winner, "NY", "#03045E", 84)}
       <h2>${LEADER_RESULT.winner} elected Senate Majority Leader</h2>
-      <div class="pv-score"><span class="s">${S}<small>Schumer</small></span><span class="dash">–</span><span class="v">${V}<small>Van Hollen</small></span></div>
+      <div class="pv-score"><span class="s">${S}<small>Schumer</small></span><span class="dash">–</span><span class="v">${V}<small>Van Hollen</small></span>${other ? `<span class="dash">–</span><span class="o">${other}<small>${otherNames.map(n => n.split(" ").slice(-1)[0]).join(", ")}</small></span>` : ""}</div>
       <p class="pv-meta">Closed-door secret ballot of Senate Democrats · ${LEADER_RESULT.when}</p>
+      ${other && typeof OTHER_VOTE_NOTE !== "undefined" ? `<p class="pv-callout">${OTHER_VOTE_NOTE}${CVo.filter(e => e[1][2]).map(e => " " + lnk(e[1][2])).join("")}</p>` : ""}
       <div class="pv-links">${PV_SRC.result.map(lnk).join("")}</div>
     </section>
     <hr>
     <section class="pv-sec"><h2>Public positions vs. the final vote</h2>
       <p class="sub">Among the ${VOTING} senators expected to vote. Chris Murphy and Amy Klobuchar sat this one out.</p>
       ${bars}${tiles}
-      <p class="pv-fine">${r.win} + ${r.lose} = ${cast} votes, ${VOTING - cast} short of the ${VOTING} senators expected to vote.${other ? ` ${CVo.map(e => e[0]).join(" and ")}'s vote for ${otherNames.join(" and ")} is one of them.` : ""} The New Republic reported that Chris Murphy and Dick Durbin missed the vote. The reports we've seen don't account for the rest. The ballot was secret, so the tracker's groups still show what each senator said in public.</p>
+      <p class="pv-fine">${S} + ${V}${other ? ` + ${other}` : ""} = ${cast + other} votes, ${gone} short of the ${VOTING} senators expected to vote. The New Republic reported that Chris Murphy and Dick Durbin missed the vote. The reports we've seen don't account for the rest. The ballot was secret, so the tracker's groups still show what each senator said in public.</p>
     </section>
     <hr>
     <section class="pv-sec"><h2>What each side said going in</h2>
