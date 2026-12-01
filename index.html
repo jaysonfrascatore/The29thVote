@@ -422,6 +422,10 @@
   .tab[aria-selected="true"] { background: var(--tc); color: #0b2530; }
   .tab[aria-selected="true"]::before { background: #0b2530; opacity: .75; }
   .tab:hover:not([aria-selected="true"]) { background: color-mix(in srgb, var(--tc) 14%, transparent); }
+  .tab-tracker, .tab-predict { background: var(--tc); border-color: var(--tc); color: #0b2530; }
+  .tab-tracker:hover:not([aria-selected="true"]), .tab-predict:hover:not([aria-selected="true"]) { filter: brightness(.95); }
+  .tab[aria-selected="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 35%, transparent), 0 0 12px var(--tc); }
+  .tab:active { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 35%, transparent), 0 0 10px var(--tc); }
 
 
   .shot-btn[hidden] { display: none; }
@@ -1211,9 +1215,9 @@ const SENATORS = {
 
 // Senators with no public position yet (shown as a plain list, sorted by state). Move a name out of here when they go on the record.
 const NO_POSITION = [
-  ["Adam Schiff", "CA"],
+  ["Adam Schiff", "CA", "", "Has not said publicly where he stands on Schumer."],
   ["Chris Murphy", "CT", "", "Will not be voting in the Dec. 1 leader election due to health reasons."],
-  ["Amy Klobuchar", "MN", "\u2020", "Will not be voting in the Dec. 1 leader election. It's been reported she plans to resign after winning the governor's race."],
+  ["Amy Klobuchar", "MN", "", "Will not be voting in the Dec. 1 leader election. It's been reported she will abstain from voting."],
 ];
 const NO_POSITION_DEFAULT = "Hasn't said publicly whether they'll back Schumer for majority leader.";
 const NO_POSITION_NOTE = "\u2020 Elected Minnesota governor. Her seat will go to an appointee. It's also been reported that Amy Klobuchar will abstain from voting as she plans to resign from the Senate after winning the Governor's race.";
@@ -1339,7 +1343,7 @@ const NEWS = [
     [["NPR (via OPB)", "https://www.opb.org/article/2026/11/04/2026-midterms-schumer-heralds-generational-remake-of-senate/"], ["The Hill", "https://thehill.com/homenews/senate/6185385-democrats-win-senate-midterms/amp/"]]],
   ["Nov. 4", "", "significant", "Klobuchar elected Minnesota governor",
     "Sen. Amy Klobuchar wins the governor's race, so her Senate seat will go to someone she appoints once she takes office.",
-    "Klobuchar stays on the tracker, marked with a †, until her appointee is named.",
+    "Klobuchar stays on the tracker until her appointee is named.",
     [["KTTC", "https://www.kttc.com/2026/11/04/amy-klobuchar-is-new-governor-elect-what-happens-her-us-senate-seat/"]]],
   ["Nov. 4", "", "no movement", "Cantwell and Murray won't say how they'll vote",
     "Washington's two senators tell the Spokesman-Review they'll listen to the debate. Cantwell gives Schumer \"points for this big victory,\" and Murray says she's \"not going to litigate that in the press.\"",
@@ -1771,7 +1775,7 @@ function assignNames() {
   });
   // Grey marbles of senators who are not voting are clickable: each opens their note like any senator's marble
   const npSorted = [...NO_POSITION].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
-  NOT_VOTING.forEach(name => {
+  npSorted.map(r => r[0]).forEach(name => {
     const idx = npSorted.findIndex(r => r[0] === name);
     const seat = lay.findIndex((cat, i) => cat === "No public position" && !taken.has(i));
     if (idx < 0 || seat < 0) return;
@@ -2235,7 +2239,7 @@ const nopos = document.getElementById("nopos");
     <h2 style="margin:0"><span class="big" data-big="No public position">${counts["No public position"]}</span><span class="lbl">No public position</span></h2>
     <p class="sub">Haven't said publicly where they stand. Listed by state.</p>
     <ul>${NOPOS_SORTED.map((p, i) => `<li data-cat="No public position" data-idx="${i}"><i class="ndot"></i>${p[0]} (${p[1]})${p[2] || ""}</li>`).join("")}</ul>
-    ${hasMark ? `<p class="note">${NO_POSITION_NOTE}</p>` : ""}`;
+    `;
 })();
 
 /* ---------- Tooltip + linked highlighting ---------- */
@@ -4767,6 +4771,8 @@ document.addEventListener("click", e => {
 let view = "tracker";
 function setView(v) {
   view = v;
+  // keep the tab in the URL so a refresh stays on the same tab
+  history.replaceState(null, "", v === "tracker" ? location.pathname + location.search : "#" + v);
   document.getElementById("viewTracker").hidden = v !== "tracker";
   document.getElementById("viewPredict").hidden = v !== "predict";
   document.getElementById("viewHistory").hidden = v !== "history";
