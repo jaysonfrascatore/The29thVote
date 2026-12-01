@@ -3540,7 +3540,7 @@ async function pDrop(i, kind) {
 /* ----- Pick lists (same spot as the tracker's name lists) ----- */
 function pickGroups() {
   const by = { yes: [], toss: [], no: [] };
-  ROSTER.forEach(r => { const v = pState.answers[r.id]; if (v) by[v].push(r); });
+  ROSTER.forEach(r => { const v = pState.answers[r.id]; if (v && by[v]) by[v].push(r); });
   return ["yes", "toss", "no"].map(k => ({ k, label: PRED[k].label, color: k === "toss" ? "#b84db8" : PRED[k].color, list: by[k] }));
 }
 function renderPredLists(c) {
