@@ -508,6 +508,7 @@
   .pv-hero h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
   .pv-score { display: flex; justify-content: center; align-items: baseline; gap: 14px; margin: 10px 0 4px; font-weight: 800; font-size: 54px; line-height: 1; letter-spacing: -.02em; }
   .pv-score .s { color: var(--pS); } .pv-score .v { color: var(--pV); } .pv-score .o { color: #FF499E; }
+  .pv-callout a { color: inherit; text-underline-offset: 2px; }
   .pv-callout { max-width: 560px; margin: 12px auto 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; font-weight: 600;
     background: color-mix(in srgb, #FF499E 9%, transparent); border: 1.5px solid color-mix(in srgb, #FF499E 55%, transparent); color: var(--ink); } .pv-score .dash { color: var(--muted); font-weight: 500; font-size: 40px; }
   .pv-score small { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--ink); margin-top: 6px; }
@@ -1309,17 +1310,17 @@ const SENATORS = {
     ["Bernie Sanders", "VT", "Posted on Nov. 12 that he is \"supporting Senator Chris Van Hollen to lead Senate Democrats\" (CNN). Had already said he won't back Schumer."],
     ["Jeff Merkley", "OR", "Posted on Nov. 13 that Americans want government for the people, not the powerful, and \"@ChrisVanHollen is that leader\" (<a href='https://x.com/SenJeffMerkley/status/2121328108854751475' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
     ["Elissa Slotkin", "MI", "Said in a video posted on Nov. 19 that she'll back Van Hollen, adding \"I don't think that Sen. Schumer is best positioned to be our next leader\" (The Washington Sun, <a href='https://x.com/SenatorSlotkin/status/2123555725339226549' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
-    ["Peter Welch", "VT", "Confirmed he voted for Van Hollen in the Dec. 1 leader vote, Igor Bobic reported (<a href='https://x.com/igorbobic/status/2127795014734594443' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
-    ["Ed Markey", "MA", "Said after the Dec. 1 vote that he voted for Van Hollen (<a href='https://www.aljazeera.com/news/2026/12/1/democrats-pick-old-guard-schumer-in-senate-majority-leader-race' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Al Jazeera</a>, <a href='https://x.com/senmarkey/status/2127793656044093583' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
+    ["Peter Welch", "VT", "Confirmed he voted for Van Hollen in the Dec. 1 leader vote, <a href='https://x.com/igorbobic/status/2127795014734594443' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>."],
+    ["Ed Markey", "MA", "<a href='https://x.com/senmarkey/status/2127793656044093583' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Said on X</a> after the Dec. 1 vote that he voted for Van Hollen, as <a href='https://www.aljazeera.com/news/2026/12/1/democrats-pick-old-guard-schumer-in-senate-majority-leader-race' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Al Jazeera reported</a>."],
     ["Abdul El-Sayed", "MI", "Reiterated his support for Van Hollen after Van Hollen announced on Nov. 12 (CNN). First backed him for leader in April.", true],
     ["Peggy Flanagan", "MN", "Announced on X on Nov. 13 that she's backing Van Hollen for leader. Had already called for new leadership.", true],
     ["Troy Jackson", "ME", "Said in a statement on Nov. 25 that it's \"time for a change in leadership\" and \"I'll be voting for Senator Van Hollen\" (<a href='https://www.bangordailynews.com/2026/11/25/politics/washington/maine-troy-jackson-chris-van-hollen-senate-majority-leader-support/' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Bangor Daily News</a>, <a href='https://www.wmtw.com/article/maine-sen-elect-troy-jackson-support-van-hollen-majority-leader/74533877' target='_blank' rel='noopener' onclick='event.stopPropagation()'>WMTW</a>). Had long said he wouldn't back Schumer.", true],
+    ["Adam Hamilton", "KS", "Voted for Van Hollen in the Dec. 1 leader vote, <a href='https://x.com/igorbobic/status/2127808197553754385' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>. Had said during his campaign he wouldn't vote for Schumer.", true],
   ],
   // Against Schumer, but haven't said who they'd back instead
   "Will not support": [
     ["Juliana Stratton", "IL", "Said through a spokesperson she won't support Schumer.", true],
-    ["Adam Hamilton", "KS", "Has said repeatedly he won't vote for Schumer.", true],
-    ["Josh Turek", "IA", "Voted for Tammy Duckworth for majority leader in the Dec. 1 secret ballot, not Schumer or Van Hollen, Avani Kalra reported (<a href='https://x.com/avanidkalra/status/2127801948984238149' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>).", true],
+    ["Josh Turek", "IA", "Voted for Tammy Duckworth for majority leader in the Dec. 1 secret ballot, not Schumer or Van Hollen, <a href='https://x.com/avanidkalra/status/2127801948984238149' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Avani Kalra reported on X</a>.", true],
   ],
 };
 
@@ -1333,11 +1334,11 @@ const NO_POSITION_DEFAULT = "Hasn't said publicly whether they'll back Schumer f
 const NO_POSITION_NOTE = "\u2020 Elected Minnesota governor. Her seat will go to an appointee. It's also been reported that Amy Klobuchar will abstain from voting as she plans to resign from the Senate after winning the Governor's race.";
 
 /* Previous snapshot for the "On the Record" box, plus who moved since then */
-const PREV = { "Support": 18, "Unclear": 24, "No public position": 3, "Will not support": 2, "Support Van Hollen": 9 };
-const PREV_LABEL = "Change since Dec. 1, 11:30 AM";
+const PREV = { "Support": 18, "Unclear": 23, "No public position": 3, "Will not support": 3, "Support Van Hollen": 9 };
+const PREV_LABEL = "Change since Dec. 1, 11:45 AM";
 // When the senators in MOVERS moved (short form, e.g. "Nov. 12, 9 AM"). LAST_UPDATED at the top is the time of the
 // latest check, even when that check found no change; if the two differ, the page says there was no change.
-const LAST_MOVE = "Dec. 1, 11:45 AM";
+const LAST_MOVE = "Dec. 1, 12 PM";
 // Date of the closed-door leader vote. Set movedUp to true only if reputable outlets report the vote was moved earlier (and update date).
 const LEADER_VOTE = { date: "Dec. 1", movedUp: false };
 // Result of the leader vote. Once set, the winner gets a green check on every tab.
@@ -1346,22 +1347,23 @@ const LEADER_RESULT = { winner: "Chuck Schumer", tally: "38-12", when: "Dec. 1, 
 // The Simulations tab shows them at 100% for that side; the 11,111 runs themselves stay frozen as they were before the vote.
 const CONFIRMED_VOTES = {
   "Tim Kaine": [1, "Gave the speech nominating Schumer for majority leader at the caucus vote.", null],
+  "Adam Hamilton": [0, "Voted for Van Hollen, <a href='https://x.com/igorbobic/status/2127808197553754385' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>.", null],
   "Troy Jackson": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
   "Chris Van Hollen": [0, "Voted for himself.", null],
-  "Ed Markey": [0, "Said after the vote that he voted for Van Hollen.", ["Ed Markey on X", "https://x.com/senmarkey/status/2127793656044093583"]],
+  "Ed Markey": [0, "<a href='https://x.com/senmarkey/status/2127793656044093583' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Said on X</a> after the vote that he voted for Van Hollen.", null],
   "Abdul El-Sayed": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
   "Elissa Slotkin": [0, "Voted for Van Hollen, as she said she would before the vote.", null],
   "Peggy Flanagan": [0, "Voted for Van Hollen, as she said she would before the vote.", null],
   "Jeff Merkley": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
   "Bernie Sanders": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
-  "Peter Welch": [0, "Confirmed he voted for Van Hollen, Igor Bobic reported on X.", ["Igor Bobic on X", "https://x.com/igorbobic/status/2127795014734594443"]],
-  "Josh Turek": ["Tammy Duckworth", "Voted for neither candidate. He cast his ballot for Sen. Tammy Duckworth for majority leader, Avani Kalra reported on X.", ["Avani Kalra on X", "https://x.com/avanidkalra/status/2127801948984238149"]],
+  "Peter Welch": [0, "Confirmed he voted for Van Hollen, <a href='https://x.com/igorbobic/status/2127795014734594443' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>.", null],
+  "Josh Turek": ["Tammy Duckworth", "Voted for neither candidate. He cast his ballot for Sen. Tammy Duckworth for majority leader, <a href='https://x.com/avanidkalra/status/2127801948984238149' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Avani Kalra reported on X</a>.", null],
 };
 const OTHER_VOTE_COLOR = "#FF499E";   // votes for someone other than Schumer or Van Hollen
-const OTHER_VOTE_NOTE = "Josh Turek told reporters that he voted for Tammy Duckworth for Senate Majority Leader. This is an unexpected move and was never a part of the simulations leading up to the vote.";
+const OTHER_VOTE_NOTE = "Josh Turek <a href='https://x.com/avanidkalra/status/2127801948984238149' target='_blank' rel='noopener' onclick='event.stopPropagation()'>told reporters</a> that he voted for Tammy Duckworth for Senate Majority Leader. This is an unexpected move and was never a part of the simulations leading up to the vote.";
 // Each move: [name, moved FROM, moved TO]. Listed in the order they happened; the page animates them one at a time.
 const MOVERS = [
-  ["Josh Turek (IA)", "Unclear", "Will not support"],
+  ["Adam Hamilton (KS)", "Will not support", "Support Van Hollen"],
 ];
 
 // Previous Updates timeline. One entry per update that moved anyone, oldest first; add new entries at the END.
@@ -1448,13 +1450,16 @@ const HISTORY = [
   ["Dec. 1, 10:50 AM", "", [], "Chuck Schumer is elected Senate Majority Leader, beating Chris Van Hollen 38\u201312 in the caucus's closed-door secret ballot (The Baltimore Sun).", "RESULT"],
   ["Dec. 1, 11 AM", "", [
     ["Tim Kaine", "VA", "Unclear", "Support", "Gave the speech nominating Schumer for majority leader at the caucus vote."],
-    ["Peter Welch", "VT", "Unclear", "Support Van Hollen", "Confirmed he voted for Van Hollen, Igor Bobic reported on X."],
+    ["Peter Welch", "VT", "Unclear", "Support Van Hollen", "Confirmed he voted for Van Hollen, <a href='https://x.com/igorbobic/status/2127795014734594443' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>."],
   ]],
   ["Dec. 1, 11:30 AM", "", [
-    ["Ed Markey", "MA", "Unclear", "Support Van Hollen", "Said after the vote that he voted for Van Hollen (Al Jazeera, X)."],
+    ["Ed Markey", "MA", "Unclear", "Support Van Hollen", "<a href='https://x.com/senmarkey/status/2127793656044093583' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Said on X</a> after the vote that he voted for Van Hollen, as <a href='https://www.aljazeera.com/news/2026/12/1/democrats-pick-old-guard-schumer-in-senate-majority-leader-race' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Al Jazeera reported</a>."],
   ]],
   ["Dec. 1, 11:45 AM", "", [
-    ["Josh Turek", "IA", "Unclear", "Will not support", "Voted for neither candidate. He cast his ballot for Tammy Duckworth for majority leader, Avani Kalra reported on X."],
+    ["Josh Turek", "IA", "Unclear", "Will not support", "Voted for neither candidate. He cast his ballot for Tammy Duckworth for majority leader, <a href='https://x.com/avanidkalra/status/2127801948984238149' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Avani Kalra reported on X</a>."],
+  ]],
+  ["Dec. 1, 12 PM", "", [
+    ["Adam Hamilton", "KS", "Will not support", "Support Van Hollen", "Voted for Van Hollen, <a href='https://x.com/igorbobic/status/2127808197553754385' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>."],
   ]],
 ];
 
@@ -1475,7 +1480,7 @@ const CANDIDATES = [
 // a race called, someone announcing, a wave of support, big reported support or rumors, someone reaching 29, a vote date change)
 // NEWS_UPDATED = the check (short form, like LAST_MOVE) that last added a NEWS entry. When it matches the latest check
 // (LAST_UPDATED), the News light at the top of the page is green; otherwise it's orange.
-const NEWS_UPDATED = "Dec. 1, 11:45 AM";
+const NEWS_UPDATED = "Dec. 1, 12 PM";
 const NEWS = [
   ["Nov. 3", "", "significant", "Democrats win back the Senate majority",
     "Democrats flip enough seats on election night to take control of the Senate. Schumer calls it a \"generational remake\" of the chamber, and the question of whether he stays on as leader takes off right away.",
@@ -1622,6 +1627,10 @@ const NEWS = [
     "Sen.-elect Josh Turek of Iowa voted for neither candidate. He cast his ballot for Sen. Tammy Duckworth for majority leader.",
     "Turek moved from Unclear to Opposing Schumer, since he backed neither candidate. He's shown in pink on the Post-Vote Analysis tab.",
     [["Avani Kalra (X)", "https://x.com/avanidkalra/status/2127801948984238149"]]],
+  ["Dec. 1", "12 PM", "movement", "Hamilton voted for Van Hollen",
+    "Sen.-elect Adam Hamilton of Kansas voted for Van Hollen. He had said during his campaign that he wouldn't vote for Schumer but never named a pick before the ballot.",
+    "Hamilton moved from Opposing Schumer to Support Van Hollen. That makes 10 of Van Hollen's 12 votes known.",
+    [["Igor Bobic (X)", "https://x.com/igorbobic/status/2127808197553754385"]]],
 ];
 /* ======================================================================== */
 
@@ -5304,7 +5313,7 @@ function renderAnalysis() {
       <h2>${LEADER_RESULT.winner} elected Senate Majority Leader</h2>
       <div class="pv-score"><span class="s">${S}<small>Schumer</small></span><span class="dash">–</span><span class="v">${V}<small>Van Hollen</small></span>${other ? `<span class="dash">–</span><span class="o">${other}<small>${otherNames.map(n => n.split(" ").slice(-1)[0]).join(", ")}</small></span>` : ""}</div>
       <p class="pv-meta">Closed-door secret ballot of Senate Democrats · ${LEADER_RESULT.when}</p>
-      ${other && typeof OTHER_VOTE_NOTE !== "undefined" ? `<p class="pv-callout">${OTHER_VOTE_NOTE}${CVo.filter(e => e[1][2]).map(e => " " + lnk(e[1][2])).join("")}</p>` : ""}
+      ${other && typeof OTHER_VOTE_NOTE !== "undefined" ? `<p class="pv-callout">${OTHER_VOTE_NOTE}</p>` : ""}
       <div class="pv-links">${PV_SRC.result.map(lnk).join("")}</div>
     </section>
     <hr>
