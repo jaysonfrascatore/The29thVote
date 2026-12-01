@@ -525,6 +525,9 @@
   .pv-seg:first-child { border-radius: 6px 0 0 6px; } .pv-seg:last-child { border-radius: 0 6px 6px 0; }
   .pv-seg.s { background: var(--pS); } .pv-seg.v { background: var(--pV); color: #06313d; }
   .pv-seg.n { background: var(--pN); color: var(--ink); }
+  .pv-seg.o { background: #FF499E; color: #3a0a20; }
+  .pv-list li.other { border-color: color-mix(in srgb, var(--oc) 55%, var(--rule)); background: color-mix(in srgb, var(--oc) 6%, transparent); }
+  .pv-list li.other .avatar { box-shadow: 0 0 0 2px var(--bgx, #fff), 0 0 0 3.5px var(--oc); }
   .pv-seg.x { background: repeating-linear-gradient(45deg, var(--pN) 0 6px, transparent 6px 10px); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--pN); }
   .pv-mark { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px dashed var(--ink); opacity: .55; pointer-events: none; }
   .pv-mark-l { position: absolute; top: -24px; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -1250,7 +1253,7 @@ const VOTING = TOTAL - NOT_VOTING.length;
 const NEEDED = Math.floor(VOTING / 2) + 1;
 const SUBTITLE = "Public positions of the 56-member Senate Democratic caucus";
 const KOFI_URL = "https://ko-fi.com/jaysonfras";
-const LAST_UPDATED = "Last updated on December 1st, 2026 at 11:30am";
+const LAST_UPDATED = "Last updated on December 1st, 2026 at 11:45am";
 
 const SENATORS = {
   "Support": [
@@ -1293,7 +1296,6 @@ const SENATORS = {
     ["Maggie Hassan", "NH", "Told NHPR on Nov. 16 the caucus is having \"a really healthy discussion\" about how it runs, without saying whether she'll back Schumer or Van Hollen."],
     ["James Talarico", "TX", "Declined to affirm support when asked.", true],
     ["Chris Pappas", "NH", "Declined to affirm support when asked.", true],
-    ["Josh Turek", "IA", "Declined to affirm support when asked.", true],
     ["Roy Cooper", "NC", "Recruited by Schumer, but hasn't publicly committed.", true],
     ["Scott Colom", "MS", "Won his Mississippi race. Noncommittal on Schumer; wants more geographic diversity in party leadership.", true],
     ["Mary Peltola", "AK", "Won her Alaska race (called by VoteHub on Nov. 14). No stated position on the leader race yet.", true],
@@ -1315,6 +1317,7 @@ const SENATORS = {
   "Will not support": [
     ["Juliana Stratton", "IL", "Said through a spokesperson she won't support Schumer.", true],
     ["Adam Hamilton", "KS", "Has said repeatedly he won't vote for Schumer.", true],
+    ["Josh Turek", "IA", "Voted for Tammy Duckworth for majority leader in the Dec. 1 secret ballot, not Schumer or Van Hollen.", true],
   ],
 };
 
@@ -1328,16 +1331,16 @@ const NO_POSITION_DEFAULT = "Hasn't said publicly whether they'll back Schumer f
 const NO_POSITION_NOTE = "\u2020 Elected Minnesota governor. Her seat will go to an appointee. It's also been reported that Amy Klobuchar will abstain from voting as she plans to resign from the Senate after winning the Governor's race.";
 
 /* Previous snapshot for the "On the Record" box, plus who moved since then */
-const PREV = { "Support": 18, "Unclear": 25, "No public position": 3, "Will not support": 2, "Support Van Hollen": 8 };
-const PREV_LABEL = "Change since Dec. 1, 11 AM";
+const PREV = { "Support": 18, "Unclear": 24, "No public position": 3, "Will not support": 2, "Support Van Hollen": 9 };
+const PREV_LABEL = "Change since Dec. 1, 11:30 AM";
 // When the senators in MOVERS moved (short form, e.g. "Nov. 12, 9 AM"). LAST_UPDATED at the top is the time of the
 // latest check, even when that check found no change; if the two differ, the page says there was no change.
-const LAST_MOVE = "Dec. 1, 11:30 AM";
+const LAST_MOVE = "Dec. 1, 11:45 AM";
 // Date of the closed-door leader vote. Set movedUp to true only if reputable outlets report the vote was moved earlier (and update date).
 const LEADER_VOTE = { date: "Dec. 1", movedUp: false };
 // Result of the leader vote. Once set, the winner gets a green check on every tab.
 const LEADER_RESULT = { winner: "Chuck Schumer", tally: "38-12", when: "Dec. 1, 10:50 AM" };
-// Senators who said after the vote how they cast their secret ballot. [1 = Schumer, 0 = Van Hollen, what they said, [outlet, link]]
+// Senators who said after the vote how they cast their secret ballot. [1 = Schumer, 0 = Van Hollen (or the name of someone else), what they said, [outlet, link]]
 // The Simulations tab shows them at 100% for that side; the 11,111 runs themselves stay frozen as they were before the vote.
 const CONFIRMED_VOTES = {
   "Tim Kaine": [1, "Gave the speech nominating Schumer for majority leader at the caucus vote.", null],
@@ -1350,10 +1353,12 @@ const CONFIRMED_VOTES = {
   "Jeff Merkley": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
   "Bernie Sanders": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
   "Peter Welch": [0, "Confirmed he voted for Van Hollen, Igor Bobic reported on X.", ["Igor Bobic on X", "https://x.com/igorbobic/status/2127795014734594443"]],
+  "Josh Turek": ["Tammy Duckworth", "Voted for neither candidate. He cast his ballot for Sen. Tammy Duckworth for majority leader.", null],
 };
+const OTHER_VOTE_COLOR = "#FF499E";   // votes for someone other than Schumer or Van Hollen
 // Each move: [name, moved FROM, moved TO]. Listed in the order they happened; the page animates them one at a time.
 const MOVERS = [
-  ["Ed Markey (MA)", "Unclear", "Support Van Hollen"],
+  ["Josh Turek (IA)", "Unclear", "Will not support"],
 ];
 
 // Previous Updates timeline. One entry per update that moved anyone, oldest first; add new entries at the END.
@@ -1445,6 +1450,9 @@ const HISTORY = [
   ["Dec. 1, 11:30 AM", "", [
     ["Ed Markey", "MA", "Unclear", "Support Van Hollen", "Said after the vote that he voted for Van Hollen (Al Jazeera, X)."],
   ]],
+  ["Dec. 1, 11:45 AM", "", [
+    ["Josh Turek", "IA", "Unclear", "Will not support", "Voted for neither candidate. He cast his ballot for Tammy Duckworth for majority leader."],
+  ]],
 ];
 
 // Senators running for leader. Their own marble gets a green dotted ring, its own color and a label.
@@ -1464,7 +1472,7 @@ const CANDIDATES = [
 // a race called, someone announcing, a wave of support, big reported support or rumors, someone reaching 29, a vote date change)
 // NEWS_UPDATED = the check (short form, like LAST_MOVE) that last added a NEWS entry. When it matches the latest check
 // (LAST_UPDATED), the News light at the top of the page is green; otherwise it's orange.
-const NEWS_UPDATED = "Dec. 1, 11:30 AM";
+const NEWS_UPDATED = "Dec. 1, 11:45 AM";
 const NEWS = [
   ["Nov. 3", "", "significant", "Democrats win back the Senate majority",
     "Democrats flip enough seats on election night to take control of the Senate. Schumer calls it a \"generational remake\" of the chamber, and the question of whether he stays on as leader takes off right away.",
@@ -1607,6 +1615,10 @@ const NEWS = [
     "Sen. Ed Markey said after the vote that he cast his ballot for Van Hollen. Van Hollen's other public backers also voted for him, bringing the known Van Hollen votes to 9 of his 12.",
     "Markey moved from Unclear to Support Van Hollen. Senators who revealed their vote after the ballot have a green ring on the tracker and are listed on the Post-Vote Analysis tab.",
     [["Ed Markey (X)", "https://x.com/senmarkey/status/2127793656044093583"], ["Al Jazeera", "https://www.aljazeera.com/news/2026/12/1/democrats-pick-old-guard-schumer-in-senate-majority-leader-race"]]],
+  ["Dec. 1", "11:45 AM", "movement", "Turek voted for Duckworth, not Schumer or Van Hollen",
+    "Sen.-elect Josh Turek of Iowa voted for neither candidate. He cast his ballot for Sen. Tammy Duckworth for majority leader.",
+    "Turek moved from Unclear to Opposing Schumer, no pick yet, since he backed neither candidate. He's shown in pink on the Post-Vote Analysis tab.",
+    []],
 ];
 /* ======================================================================== */
 
@@ -4702,21 +4714,24 @@ function simList() {
   rows.forEach(r => { r.shift = r.share - r.b; r.lab = r.p.fixed != null ? (r.p.fixed ? "Safe Schumer" : "Safe Van Hollen") : simLabel(r.share); });
   // Senators who confirmed their vote after the ballot show at 100% for that side. Their pre-vote run counts are kept below the bar.
   const CV = typeof CONFIRMED_VOTES !== "undefined" ? CONFIRMED_VOTES : {};
-  rows.forEach(r => { const cv = CV[r.p.name]; if (!cv || r.p.fixed != null) return; r.cv = cv; r.runShare = r.share; r.share = cv[0]; r.shift = 0; r.lab = cv[0] ? "Safe Schumer" : "Safe Van Hollen"; });
+  rows.forEach(r => { const cv = CV[r.p.name]; if (!cv || r.p.fixed != null) return; r.cv = cv; r.cvOther = typeof cv[0] !== "number";
+    if (r.cvOther) return;   // a vote for someone else keeps the pre-vote odds and gets its own label
+    r.runShare = r.share; r.share = cv[0]; r.shift = 0; r.lab = cv[0] ? "Safe Schumer" : "Safe Van Hollen"; });
+  const nowCat = n => { for (const k of Object.keys(SENATORS)) if (SENATORS[k].some(q => q[0] === n)) return k; return "No public position"; };
   const row = r => {
-    const p = r.p, lk = simLocks[p.name], pctS = Math.round(1000 * r.share) / 10, cnt = st.kept ? st.per[r.i] : 0, c = SIM_GC[r.lab];
-    const ccat = r.cv ? (r.cv[0] ? "Support" : "Support Van Hollen") : p.cat;
+    const p = r.p, lk = simLocks[p.name], pctS = Math.round(1000 * r.share) / 10, cnt = st.kept ? st.per[r.i] : 0, c = r.cvOther ? OTHER_VOTE_COLOR : SIM_GC[r.lab];
+    const ccat = r.cv ? nowCat(p.name) : p.cat;
     const color = p.fixed === 1 ? "#03045E" : p.fixed === 0 ? "#06566B" : COLORS[ccat] || "#B8BDC4";
     const sh = Object.keys(simLocks).length && p.fixed == null && lk == null && Math.abs(r.shift) >= .005 ? `<span class="shift ${r.shift > 0 ? "up" : "dn"}">${r.shift > 0 ? "▲" : "▼"} ${Math.abs(Math.round(100 * r.shift))} pts ${r.shift > 0 ? "toward Schumer" : "toward Van Hollen"}</span>` : "";
     const why = p.factors.length ? `<ul>${p.factors.map(f => `<li><span class="pts ${f.pts > 0 ? "s" : "v"}">${f.pts > 0 ? "+" : "−"}${Math.abs(f.pts).toFixed(2)}</span><span>${f.what} <span class="ty">· ${f.type}${f.src[1] ? ` · <a href="${f.src[1]}" target="_blank" rel="noopener">${f.src[0]}</a>` : ""}</span></span></li>`).join("")}</ul>` +
       `<div class="ty">Score ${p.score >= 0 ? "+" : "−"}${Math.abs(p.score).toFixed(2)} → ${p.fixed != null ? (p.fixed ? "always votes Schumer" : "always votes Van Hollen") : `${p.p >= .5 ? (100 * p.p).toFixed(1) + "% Schumer" : (100 * (1 - p.p)).toFixed(1) + "% Van Hollen"} before shared swings`}</div>`
       : `<ul><li><span class="pts">0.00</span><span>No sourced factors yet, so this senator starts at a coin flip.</span></li></ul>`;
     return `<div class="srow${r.cv ? " rev" : ""}" data-name="${p.name}"${p.abstain ? ' style="filter:grayscale(1);opacity:.6"' : ""}>${avatar(p.name, p.st, color, 42)}
-      <div class="who"><b>${p.name}${winTick(p.name)}</b><span>${STATE_NAMES[p.st] || p.st} · ${L(ccat)}${p.abstain ? " · Not voting" : ""}</span><br><span class="lab" style="--c:${c}">${r.cv ? (r.cv[0] ? "Voted Schumer" : "Voted Van Hollen") : r.lab}</span></div>
+      <div class="who"><b>${p.name}${winTick(p.name)}</b><span>${STATE_NAMES[p.st] || p.st} · ${L(ccat)}${p.abstain ? " · Not voting" : ""}</span><br><span class="lab" style="--c:${c}">${r.cv ? (r.cvOther ? "Voted " + r.cv[0].split(" ").slice(-1)[0] : r.cv[0] ? "Voted Schumer" : "Voted Van Hollen") : r.lab}</span></div>
       <div class="sbar" title="${pctS.toFixed(1)}% Schumer, ${(100 - pctS).toFixed(1)}% Van Hollen"><div class="sS" style="width:${100 * r.share}%"></div>${pctS >= 12 ? `<span class="pl l">${pctS.toFixed(1)}%${pctS >= 25 ? " Schumer" : ""}</span>` : ""}${pctS <= 88 ? `<span class="pl r">${(100 - pctS).toFixed(1)}%${pctS <= 70 ? " Van Hollen" : ""}</span>` : ""}</div>
       <div class="slock">${p.fixed != null || r.cv ? `<button type="button" class="s" disabled title="Candidates always vote for themselves">S</button><button type="button" class="v" disabled>VH</button>` :
         `<button type="button" class="s" data-lock="1" aria-pressed="${lk === 1}" title="Lock to Schumer">S</button><button type="button" class="v" data-lock="0" aria-pressed="${lk === 0}" title="Lock to Van Hollen">VH</button>`}</div>
-      <div class="scount">${r.cv ? `<b class="cv-note">${r.cv[1]}${r.cv[2] ? ` <a href="${r.cv[2][1]}" target="_blank" rel="noopener">${r.cv[2][0]}</a>` : ""}</b><br>Before the vote: Schumer in ${simFmt(cnt)} of ${simFmt(st.kept)} runs, Van Hollen in ${simFmt(st.kept - cnt)}` : `Schumer in ${simFmt(cnt)} of ${simFmt(st.kept)} runs<br>Van Hollen in ${simFmt(st.kept - cnt)} of ${simFmt(st.kept)} runs`}${sh}</div>
+      <div class="scount">${r.cv ? `<b class="cv-note"${r.cvOther ? ` style="color:${OTHER_VOTE_COLOR}"` : ""}>${r.cv[1]}${r.cv[2] ? ` <a href="${r.cv[2][1]}" target="_blank" rel="noopener">${r.cv[2][0]}</a>` : ""}</b><br>Before the vote: Schumer in ${simFmt(cnt)} of ${simFmt(st.kept)} runs, Van Hollen in ${simFmt(st.kept - cnt)}` : `Schumer in ${simFmt(cnt)} of ${simFmt(st.kept)} runs<br>Van Hollen in ${simFmt(st.kept - cnt)} of ${simFmt(st.kept)} runs`}${sh}</div>
       <div class="sfoot"><details class="swhy"><summary>Why</summary>${why}</details><button type="button" class="strend" data-trend="${p.name}">View trend over time</button></div></div>`;
   };
   simStand(rows);
@@ -5237,8 +5252,10 @@ function renderAnalysis() {
   if (!el || typeof LEADER_RESULT === "undefined" || !LEADER_RESULT) return;
   if (!SIM) SIM = simBuild();
   if (!simBase) simBase = SIM.stats({});
-  const r = simResultTally(), S = r.schumerWon ? r.win : r.lose, V = r.schumerWon ? r.lose : r.win, cast = S + V, gone = VOTING - cast;
+  const r = simResultTally(), S = r.schumerWon ? r.win : r.lose, V = r.schumerWon ? r.lose : r.win, cast = S + V;
   const pre = pvPreVoteCounts(), pS = pre["Support"], pV = pre["Support Van Hollen"], pU = VOTING - pS - pV;
+  const CVo = Object.entries(typeof CONFIRMED_VOTES !== "undefined" ? CONFIRMED_VOTES : {}).filter(e => typeof e[1][0] !== "number");
+  const otherNames = [...new Set(CVo.map(e => e[1][0]))], other = CVo.length, gone = VOTING - cast - other;
   const pct = (a, b) => (100 * a / b).toFixed(1);
   const lnk = ([o, u]) => `<a href="${u}" target="_blank" rel="noopener">${o}</a>`;
   // bars
@@ -5248,10 +5265,10 @@ function renderAnalysis() {
     <div class="pv-row"><div class="rl">On the record<span>night before the vote</span></div><div class="pv-bar">${mark}<div class="pv-mark-l" style="left:${100 * (NEEDED / VOTING)}%">${NEEDED} to win</div>
       ${seg("s", pS, `${pS} senators publicly backed Schumer`)}${seg("n", pU, `${pU} voting senators had no public pick`)}${seg("v", pV, `${pV} senators publicly backed Van Hollen`)}</div></div>
     <div class="pv-row"><div class="rl">Final vote<span>secret ballot, ${LEADER_RESULT.when}</span></div><div class="pv-bar">${mark}
-      ${seg("s", S, `Schumer got ${S} votes`)}${seg("x", gone, `${gone} of the ${VOTING} expected votes aren't in the reported ${r.win}-${r.lose} tally`)}${seg("v", V, `Van Hollen got ${V} votes`)}</div></div>
+      ${seg("s", S, `Schumer got ${S} votes`)}${seg("o", other, `${other} known vote${other === 1 ? "" : "s"} for ${otherNames.join(" and ")}`)}${seg("x", gone, `${gone} of the ${VOTING} expected votes aren't accounted for in the reported ${r.win}-${r.lose} tally`)}${seg("v", V, `Van Hollen got ${V} votes`)}</div></div>
   </div>
   <div class="pv-key"><span><i style="background:var(--pS)"></i>Schumer</span><span><i style="background:var(--pV)"></i>Van Hollen</span>
-    <span><i style="background:var(--pN)"></i>No public pick</span>${gone > 0 ? `<span><i style="background:repeating-linear-gradient(45deg,var(--pN) 0 3px,transparent 3px 5px);box-shadow:inset 0 0 0 1px var(--pN)"></i>Not in the reported tally</span>` : ""}</div>`;
+    <span><i style="background:var(--pN)"></i>No public pick</span>${other ? `<span><i style="background:${OTHER_VOTE_COLOR}"></i>${otherNames.join(", ")}</span>` : ""}${gone > 0 ? `<span><i style="background:repeating-linear-gradient(45deg,var(--pN) 0 3px,transparent 3px 5px);box-shadow:inset 0 0 0 1px var(--pN)"></i>Not in the reported tally</span>` : ""}</div>`;
   const gainS = S - pS, gainV = V - pV;
   const tiles = `<div class="pv-tiles">
     <div class="pv-tile s"><span class="big">+${gainS}</span><span class="lbl">Schumer votes beyond the ${pS} senators who backed him in public</span></div>
@@ -5261,12 +5278,13 @@ function renderAnalysis() {
   // confirmed votes
   const CV = typeof CONFIRMED_VOTES !== "undefined" ? CONFIRMED_VOTES : {};
   const findSt = n => { for (const c of Object.keys(SENATORS)) { const x = SENATORS[c].find(q => q[0] === n); if (x) return x[1]; } const y = NO_POSITION.find(q => q[0] === n); return y ? y[1] : ""; };
-  const cvItem = ([n, [side, why, src]]) => { const st = findSt(n);
-    return `<li>${avatar(n, st, side ? "#2F6FD0" : "#12A6CC", 46)}<div><b>${n}</b> <span style="color:var(--muted)">${STATE_NAMES[st] || st}</span><span class="to" style="color:${side ? "var(--pS)" : "#0e8cab"}">Voted ${side ? "Schumer" : "Van Hollen"}</span>
+  const cvItem = ([n, [side, why, src]]) => { const st = findSt(n), o = typeof side !== "number";
+    return `<li${o ? ` class="other" style="--oc:${OTHER_VOTE_COLOR}"` : ""}>${avatar(n, st, o ? OTHER_VOTE_COLOR : side ? "#2F6FD0" : "#12A6CC", 46)}<div><b>${n}</b> <span style="color:var(--muted)">${STATE_NAMES[st] || st}</span><span class="to" style="color:${o ? OTHER_VOTE_COLOR : side ? "var(--pS)" : "#0e8cab"}">Voted ${o ? side : side ? "Schumer" : "Van Hollen"}</span>
       <div class="why">${why}${src ? ` ${lnk(src)}` : ""}</div></div></li>`; };
   const cvS = Object.entries(CV).filter(e => e[1][0] === 1), cvV = Object.entries(CV).filter(e => e[1][0] === 0);
   const cvGroup = (rows, side, total) => rows.length ? `<h3 class="pv-h3" style="--c:${side ? "var(--pS)" : "var(--pV)"}">Voted ${side ? "Schumer" : "Van Hollen"} <span>${rows.length} of ${total} known</span></h3><ul class="pv-list">${rows.map(cvItem).join("")}</ul>` : "";
-  const cvList = cvS.length + cvV.length ? cvGroup(cvS, 1, S) + cvGroup(cvV, 0, V) : "";
+  const cvOther = CVo.length ? `<h3 class="pv-h3" style="--c:${OTHER_VOTE_COLOR}">Voted for neither <span>${CVo.length} known, not in the ${r.win}\u2013${r.lose} tally</span></h3><ul class="pv-list">${CVo.map(cvItem).join("")}</ul>` : "";
+  const cvList = cvS.length + cvV.length + CVo.length ? cvGroup(cvS, 1, S) + cvGroup(cvV, 0, V) + cvOther : "";
   // simulations
   const st = simBase, kept = st.kept, last = simPreVote().slice(-1)[0];
   let ge = 0, vle = 0; for (let k = 0; k < st.hist.length; k++) { if (k >= S) ge += st.hist[k]; if (VOTING - k <= V) vle += st.hist[k]; }
@@ -5275,7 +5293,7 @@ function renderAnalysis() {
     <div class="pv-tile k"><span class="big">${st.med}–${VOTING - st.med}</span><span class="lbl">the middle run. Most runs (the middle 80%) gave Schumer ${st.lo} to ${st.hi}</span></div>
     <div class="pv-tile s"><span class="big">${simPct1(ge, kept)}%</span><span class="lbl">of runs gave Schumer ${S} or more, the number he actually got</span></div>
   </div>
-  <p class="pv-fine">The simulations called the winner but undersold the margin: Schumer's ${S} was above the top of the middle-80% range. Only ${simPct1(vle, kept)}% of runs held Van Hollen to ${V} or fewer. The runs assumed all ${VOTING} senators would vote for one of the two, so they can't account for the ${gone} votes missing from the reported tally. The Simulations tab stays frozen as it stood before the vote.</p>`;
+  <p class="pv-fine">The simulations called the winner but undersold the margin: Schumer's ${S} was above the top of the middle-80% range. Only ${simPct1(vle, kept)}% of runs held Van Hollen to ${V} or fewer. The runs assumed all ${VOTING} senators would vote for one of the two, so they can't account for the ${VOTING - cast} votes outside the reported tally. The Simulations tab stays frozen as it stood before the vote.</p>`;
   el.innerHTML = `
     <section class="pv-hero">
       ${avatar(LEADER_RESULT.winner, "NY", "#03045E", 84)}
@@ -5288,7 +5306,7 @@ function renderAnalysis() {
     <section class="pv-sec"><h2>Public positions vs. the final vote</h2>
       <p class="sub">Among the ${VOTING} senators expected to vote. Chris Murphy and Amy Klobuchar sat this one out.</p>
       ${bars}${tiles}
-      <p class="pv-fine">${r.win} + ${r.lose} = ${cast} votes, ${gone} short of the ${VOTING} senators expected to vote. The New Republic reported that Chris Murphy and Dick Durbin missed the vote. The reports we've seen don't account for the rest. The ballot was secret, so the tracker's groups still show what each senator said in public.</p>
+      <p class="pv-fine">${r.win} + ${r.lose} = ${cast} votes, ${VOTING - cast} short of the ${VOTING} senators expected to vote.${other ? ` ${CVo.map(e => e[0]).join(" and ")}'s vote for ${otherNames.join(" and ")} is one of them.` : ""} The New Republic reported that Chris Murphy and Dick Durbin missed the vote. The reports we've seen don't account for the rest. The ballot was secret, so the tracker's groups still show what each senator said in public.</p>
     </section>
     <hr>
     <section class="pv-sec"><h2>What each side said going in</h2>
