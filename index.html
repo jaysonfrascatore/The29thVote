@@ -513,7 +513,8 @@
     background: color-mix(in srgb, #FF499E 9%, transparent); border: 1.5px solid color-mix(in srgb, #FF499E 55%, transparent); color: var(--ink); } .pv-score .dash { color: var(--muted); font-weight: 500; font-size: 40px; }
   .pv-score small { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--ink); margin-top: 6px; }
   .pv-meta { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
-  .pv-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pv-links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pv-src-l { font-size: 12.5px; color: var(--muted); margin-right: 2px; }
   .pv-links a { font-size: 12.5px; font-weight: 600; color: #146c3a; border: 1px solid #95d5b2; border-radius: 999px; padding: 3px 10px; text-decoration: none; }
   html.dark .pv-links a { color: #8fd8ad; border-color: #2f6b47; }
   .pv-sec { max-width: 760px; margin: 0 auto; }
@@ -2975,6 +2976,7 @@ shotBtn.addEventListener("click", async e => {
   e.stopPropagation();
   if (view === "history") { if (HISTORY.length) shotShow(shotHistoryDraw(), "latest-update", shotBtn); return; }
   if (view === "sims") { if (SIM && simCur) shotShow(shotSimsDraw(), "simulations", shotBtn); return; }
+  if (view === "analysis") { if (typeof LEADER_RESULT !== "undefined" && LEADER_RESULT) shotShow(shotAnalysisDraw(), "post-vote-analysis", shotBtn); return; }
   pinned = null; hideTip();
   document.querySelectorAll(".seat.active, li.active").forEach(el => el.classList.remove("active"));
   chamber.classList.remove("dim");
@@ -3317,6 +3319,99 @@ function shotSimsDraw() {
   };
 }
 
+/* --- Post-Vote Analysis card --- */
+function shotAnalysisDraw() {
+  if (!SIM) SIM = simBuild();
+  if (!simBase) simBase = SIM.stats({});
+  const d = pvData(), plain = h => String(h).replace(/<[^>]+>/g, "");
+  const PINK = typeof OTHER_VOTE_COLOR !== "undefined" ? OTHER_VOTE_COLOR : "#FF499E";
+  const st = simBase, kept = st.kept;
+  let ge = 0; for (let k = 0; k < st.hist.length; k++) if (k >= d.S) ge += st.hist[k];
+  return async P => {
+    const { W, T, PAD, g } = P;
+    let y = shotHeader(P, { title: "Post-Vote Analysis",
+      sub: `How the Dec. 1 secret ballot compared with what senators said in public, and with the 11,111 simulations run before the vote.` });
+    P.rule(y); y += 40;
+    // hero: photo with a green check, then the score
+    const cx = W / 2, r = 50;
+    await P.face(LEADER_RESULT.winner, "NY", "#03045E", cx, y + r, r, 4);
+    const bx = cx + r * .72, by = y + r + r * .72;
+    P.dot(bx, by, 17, "#1f9d55", T.BG, 4);
+    if (!P.measure) { g.save(); g.strokeStyle = "#fff"; g.lineWidth = 3.6; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(bx - 7, by + .5); g.lineTo(bx - 2, by + 5.5); g.lineTo(bx + 8, by - 5); g.stroke(); g.restore(); }
+    y += 2 * r + 46;
+    P.text(`${LEADER_RESULT.winner} elected Senate Majority Leader`, cx, y, { w: 800, px: 28, align: "center" }); y += 70;
+    const parts = [[String(d.S), "#2F6FD0", "Schumer"], [String(d.V), "#12A6CC", "Van Hollen"]].concat(d.other ? [[String(d.other), PINK, d.otherNames.map(n => n.split(" ").slice(-1)[0]).join(", ")]] : []);
+    const dashW = P.width(" – ", 500, 64), pw = parts.map(p => P.width(p[0], 800, 72));
+    let sx = cx - (pw.reduce((a, b) => a + b, 0) + dashW * (parts.length - 1)) / 2;
+    parts.forEach((p, i) => {
+      P.text(p[0], sx, y, { w: 800, px: 72, color: p[1] });
+      P.text(p[2], sx + pw[i] / 2, y + 30, { w: 700, px: 15, align: "center" });
+      sx += pw[i]; if (i < parts.length - 1) { P.text(" – ", sx, y - 6, { w: 500, px: 64, color: T.FAINT }); sx += dashW; }
+    });
+    y += 64;
+    P.text(`Closed-door secret ballot of Senate Democrats · ${LEADER_RESULT.when}`, cx, y, { px: 16, color: T.MUTED, align: "center" }); y += 26;
+    P.text(`Vote result reported by ${PV_SRC.result.map(x => x[0]).join(", ")}`, cx, y + 6, { px: 14, color: T.FAINT, align: "center" }); y += 22;
+    if (d.other && typeof OTHER_VOTE_NOTE !== "undefined") {
+      const bw = 760, h0 = shotPen(10, T.dark, true).para(plain(OTHER_VOTE_NOTE), cx, 0, bw - 40, { px: 16, lh: 23, w: 600, align: "center" }) + 4;
+      P.rr(cx - bw / 2, y, bw, h0 + 18, 12, shotTint(PINK, T.dark ? .16 : .09, T.BG), shotTint(PINK, .6, T.BG), 1.5);
+      P.para(plain(OTHER_VOTE_NOTE), cx, y + 32, bw - 40, { px: 16, lh: 23, w: 600, align: "center" });
+      y += h0 + 18;
+    }
+    y += 36; P.rule(y); y += 52;
+    // public positions vs. final vote
+    P.text("Public positions vs. the final vote", cx, y, { w: 800, px: 24, align: "center" }); y += 28;
+    P.text(`Among the ${VOTING} senators who voted. ${NOT_VOTING.join(" and ")} did not vote.`, cx, y, { px: 15.5, color: T.MUTED, align: "center" }); y += 46;
+    const lx = PAD + 170, bw2 = W - PAD - lx, unit = bw2 / VOTING, gap = 2;
+    const bar = (yy, segs) => { let x = lx; segs.forEach(([n, c, hatch, tc]) => { if (!n) return; const w = n * unit - gap;
+        P.rr(x, yy, w, 44, 4, hatch ? shotTint(c, .35, T.BG) : c, hatch ? c : null, 1.5);
+        if (w > 18) P.text(String(n), x + w / 2, yy + 29, { w: 800, px: 17, color: tc || "#fff", align: "center" }); x += n * unit; }); };
+    const NG = T.dark ? "#4b525b" : "#c3c8cf";
+    P.text("On the record", lx - 16, y + 22, { w: 700, px: 15, align: "right" }); P.text("night before the vote", lx - 16, y + 40, { px: 13, color: T.MUTED, align: "right" });
+    bar(y, [[d.pS, "#2F6FD0"], [d.pU, NG, false, T.INK], [d.pV, "#12A6CC", false, "#06313d"]]);
+    y += 64;
+    P.text("Final vote", lx - 16, y + 22, { w: 700, px: 15, align: "right" }); P.text("secret ballot", lx - 16, y + 40, { px: 13, color: T.MUTED, align: "right" });
+    bar(y, [[d.S, "#2F6FD0"], [d.other, PINK, false, "#3a0a20"], [d.gone, NG, true, T.INK], [d.V, "#12A6CC", false, "#06313d"]]);
+    const mx = lx + NEEDED * unit; P.dash(mx, y - 76, mx, y + 52, T.INK, 2, [5, 4], .55);
+    P.text(`${NEEDED} to win`, mx, y - 82, { w: 700, px: 13, align: "center" });
+    y += 80;
+    y = shotLegend(P, y, [["Schumer", "#2F6FD0"], ["Van Hollen", "#12A6CC"], ["No public pick", NG]].concat(d.other ? [[d.otherNames.join(", "), PINK]] : []).concat(d.gone > 0 ? [["Not in the reported tally", shotTint(NG, .5, T.BG)]] : [])) + 30;
+    // tiles
+    const tiles = [[`+${d.S - d.pS}`, "#2F6FD0", `Schumer votes beyond the ${d.pS} who backed him in public`],
+      [`+${d.V - d.pV}`, "#12A6CC", `Van Hollen votes beyond the ${d.pV} who backed him in public`],
+      [`${simPct1(ge, kept)}%`, "#2F6FD0", `of the pre-vote simulations gave Schumer ${d.S} or more`]];
+    const tw = (W - 2 * PAD - 2 * 20) / 3;
+    tiles.forEach(([big, c, lbl], i) => { const x = PAD + i * (tw + 20);
+      P.rr(x, y, tw, 132, 12, T.BG, T.RULE, 1.5);
+      P.text(big, x + tw / 2, y + 56, { w: 800, px: 40, color: c, align: "center" });
+      P.para(lbl, x + tw / 2, y + 86, tw - 36, { px: 14, lh: 19, color: T.INK, align: "center" }); });
+    y += 132 + 48; P.rule(y); y += 52;
+    // known votes
+    P.text("Senators who've said how they voted", cx, y, { w: 800, px: 24, align: "center" }); y += 40;
+    const groups = [[`Voted Schumer · ${d.S} votes`, "#2F6FD0", d.cvS, "Anyone who hasn't said otherwise is counted as a Schumer vote."],
+      [`Voted Van Hollen · ${d.cvV.length} of ${d.V} known`, "#12A6CC", d.cvV, ""],
+      [`Voted for neither · ${d.CVo.length}`, PINK, d.CVo, ""]].filter(gp => gp[2].length);
+    const cw = (W - 2 * PAD - (groups.length - 1) * 24) / groups.length, rowH = 44;
+    const findSt = n => { for (const c of Object.keys(SENATORS)) { const x = SENATORS[c].find(q => q[0] === n); if (x) return x[1]; } return ""; };
+    let yMax = y;
+    for (let gi = 0; gi < groups.length; gi++) {
+      const [title, c, rows, note] = groups[gi], x = PAD + gi * (cw + 24);
+      P.dot(x + 6, y - 5, 6, c); P.text(title, x + 20, y, { w: 800, px: 15.5 });
+      let yy = y + 16;
+      if (note) yy = P.para(note, x, yy + 14, cw, { px: 13, lh: 18, color: T.MUTED }) - 2;
+      yy += 8;
+      for (const [n, [side]] of rows) { const s2 = findSt(n);
+        await P.face(n, s2, typeof side !== "number" ? PINK : side ? "#2F6FD0" : "#12A6CC", x + 17, yy + 18, 17, 2.5);
+        P.text(n, x + 44, yy + 16, { w: 700, px: 15 });
+        P.text(typeof side !== "number" ? `${STATE_NAMES[s2] || s2} · voted ${side}` : (STATE_NAMES[s2] || s2), x + 44, yy + 34, { px: 13, color: T.MUTED });
+        yy += rowH; }
+      yMax = Math.max(yMax, yy);
+    }
+    y = yMax + 26;
+    return shotFooter(P, y, pvTallyNote());
+  };
+}
+
 /* --- 3. Chance of winning chart on its own --- */
 function shotWinDraw() {
   const tp = shotTrendPts(), { t0, tEnd } = tp, pts = simWinPts(tp.pts);
@@ -5082,7 +5177,7 @@ function setView(v) {
   document.getElementById("viewNews").hidden = v !== "news";
   document.getElementById("viewSims").hidden = v !== "sims";
   document.getElementById("trendWin").hidden = true;
-  shotBtn.hidden = v === "news" || v === "analysis";
+  shotBtn.hidden = v === "news";
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === v)));
   pinned = null; hideTip();
   try { history.replaceState(null, "", v === "predict" ? "#predict" : v === "history" ? "#history" : v === "news" ? "#news" : v === "sims" ? "#sims" : v === "analysis" ? "#analysis" : location.pathname + location.search); } catch (e) {}
@@ -5269,6 +5364,22 @@ function pvPreVoteCounts() {
     moves.forEach(m => { run[K(m[2])]--; run[K(m[3])]++; }); });
   return run;
 }
+// Numbers shared by the Post-Vote Analysis tab and its screenshot
+function pvData() {
+  const r = simResultTally(), S = r.schumerWon ? r.win : r.lose, V = r.schumerWon ? r.lose : r.win, cast = S + V;
+  const pre = pvPreVoteCounts(), pS = pre["Support"], pV = pre["Support Van Hollen"], pU = VOTING - pS - pV;
+  const CV = typeof CONFIRMED_VOTES !== "undefined" ? CONFIRMED_VOTES : {};
+  const CVo = Object.entries(CV).filter(e => typeof e[1][0] !== "number");
+  const otherNames = [...new Set(CVo.map(e => e[1][0]))], other = CVo.length, gone = VOTING - cast - other;
+  return { r, S, V, cast, pre, pS, pV, pU, CV, CVo, otherNames, other, gone,
+    cvS: Object.entries(CV).filter(e => e[1][0] === 1), cvV: Object.entries(CV).filter(e => e[1][0] === 0) };
+}
+function pvTallyNote() {
+  const d = pvData(), out = NOT_VOTING.map(n => n.split(" ").slice(-1)[0]);
+  return `${NOT_VOTING.join(" and ")} were the only senators who didn't vote, so all ${VOTING} others cast a ballot. ` +
+    `The reported ${d.S}\u2013${d.V}${d.other ? "\u2013" + d.other : ""} accounts for ${d.cast + d.other} of them` +
+    (d.gone > 0 ? `. The reports we've seen don't say how the other ${d.gone} were cast.` : ".");
+}
 function renderAnalysis() {
   const el = document.getElementById("analysisBody");
   if (!el || typeof LEADER_RESULT === "undefined" || !LEADER_RESULT) return;
@@ -5322,14 +5433,14 @@ function renderAnalysis() {
       <h2>${LEADER_RESULT.winner} elected Senate Majority Leader</h2>
       <div class="pv-score"><span class="s">${S}<small>Schumer</small></span><span class="dash">–</span><span class="v">${V}<small>Van Hollen</small></span>${other ? `<span class="dash">–</span><span class="o">${other}<small>${otherNames.map(n => n.split(" ").slice(-1)[0]).join(", ")}</small></span>` : ""}</div>
       <p class="pv-meta">Closed-door secret ballot of Senate Democrats · ${LEADER_RESULT.when}</p>
+      <div class="pv-links"><span class="pv-src-l">Vote result reported by</span>${PV_SRC.result.map(lnk).join("")}</div>
       ${other && typeof OTHER_VOTE_NOTE !== "undefined" ? `<p class="pv-callout">${OTHER_VOTE_NOTE}</p>` : ""}
-      <div class="pv-links">${PV_SRC.result.map(lnk).join("")}</div>
     </section>
     <hr>
     <section class="pv-sec"><h2>Public positions vs. the final vote</h2>
-      <p class="sub">Among the ${VOTING} senators expected to vote. Chris Murphy and Amy Klobuchar sat this one out.</p>
+      <p class="sub">Among the ${VOTING} senators who voted. ${NOT_VOTING.join(" and ")} did not vote.</p>
       ${bars}${tiles}
-      <p class="pv-fine">${S} + ${V}${other ? ` + ${other}` : ""} = ${cast + other} votes, ${gone} short of the ${VOTING} senators expected to vote. The reports we've seen don't say what happened to the other ${gone}. The ballot was secret, so the tracker's groups still show what each senator said in public.</p>
+      <p class="pv-fine">${pvTallyNote()} The ballot was secret, so the tracker's groups still show what each senator said in public.</p>
     </section>
     <hr>
     <section class="pv-sec"><h2>What each side said going in</h2>
