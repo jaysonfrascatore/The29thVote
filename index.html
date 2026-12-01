@@ -942,7 +942,7 @@
     <div class="majority-arrow"></div>
     <div class="bar" id="bar"><div class="majority-line"></div></div>
     <div class="legend" id="legend"></div>
-    <p class="majority-foot">*As of November 30th, 2026 at 7pm, see News for details.</p>
+    <p class="majority-foot">*As of November 30th, 2026 at 8:30pm, see News for details.</p>
     <p class="tracker-hint" data-noshot><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v10l-2.5-2.5a1.8 1.8 0 0 0-2.6 2.5L8.5 18a5 5 0 0 0 3.6 1.5H15a5 5 0 0 0 5-5V10a1.5 1.5 0 0 0-3 0V9a1.5 1.5 0 0 0-3 0v-.5a1.5 1.5 0 0 0-3 0V3a1.5 1.5 0 0 0-3 0z"/></svg>Hover over or tap any seat, name or state on the map to see who the senator is, what they've said, and the phone number for their Senate office.</p>
   </section>
 
@@ -973,7 +973,7 @@
 
   <section class="nopos" id="nopos" aria-label="Senators with no public position"></section>
 
-  <p class="note">The 29th vote has learned that Chris Murphy will not be voting due to health reasons. This lowers the majority threshold from 29 (avoiding a 28-28 tie), to 27.5, meaning 28 Senators will be a majority. There is now a 0% chance of a tie.</p>
+  <p class="note">The 29th vote has learned that Chris Murphy will not be voting due to health reasons. This lowers the majority threshold from 29 (avoiding a 28-28 tie), to 27.5, meaning 28 Senators will be a majority. With 54 senators voting, a 27-27 tie is now possible. It's also been reported that Amy Klobuchar will abstain from voting as she plans to resign from the Senate after winning the Governor's race. Both of these scenarios were not unexpected and came on the eve of the Senate Majority election.</p>
   </div>
 
   <div id="viewHistory" hidden>
@@ -1023,13 +1023,13 @@
     <hr>
     <section>
       <h2 class="sim-h2">Projected votes since Nov. 11</h2>
-      <p class="sim-sub">Each point is one hourly check: the average number of votes each candidate got across all 11,111 runs, with the shaded bands covering the middle 80% of runs. The dashed line is 28, the majority of 55 voting needed to win. The chart runs to the vote.</p>
+      <p class="sim-sub">Each point is one hourly check: the average number of votes each candidate got across all 11,111 runs, with the shaded bands covering the middle 80% of runs. The dashed line is 28, the majority of 54 voting needed to win. The chart runs to the vote.</p>
       <div class="trend" id="simTrendSeats"></div>
     </section>
     <hr>
     <section>
       <h2 class="sim-h2">Chance of winning since Nov. 11 <button type="button" class="mini-shot" id="winShot" title="Screenshot this chart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="lbl">Screenshot</span></button></h2>
-      <p class="sim-sub">How often each candidate won the runs at each check. With 55 voters, a tie is impossible, so every run has a winner. Hover, or tap and drag, to see what changed at each point.</p>
+      <p class="sim-sub">How often each candidate won the runs at each check. With 54 voters, a 27-27 tie is possible. Hover, or tap and drag, to see what changed at each point.</p>
       <div class="trend" id="simTrendWin"></div>
     </section>
     <hr>
@@ -1069,7 +1069,7 @@
       <div class="majority-arrow"></div>
       <div class="bar" id="pBar"><div class="majority-line"></div></div>
       <div class="legend" id="pLegend"></div>
-      <p class="majority-foot">*As of November 30th, 2026 at 7pm, see News for details.</p>
+      <p class="majority-foot">*As of November 30th, 2026 at 8:30pm, see News for details.</p>
     </section>
 
     <hr>
@@ -1135,13 +1135,13 @@
 <script>
 /* ================= DATA (edit this block on each update) ================= */
 const TOTAL = 56;
-// Chris Murphy is not voting in the Dec. 1 vote, so 55 senators vote and 28 is a majority. With an odd number voting, no tie is possible.
-const NOT_VOTING = ["Chris Murphy"];
+// Chris Murphy and Amy Klobuchar are not voting in the Dec. 1 vote, so 54 senators vote and 28 is a majority. With 54 voting, a 27-27 tie is possible.
+const NOT_VOTING = ["Chris Murphy", "Amy Klobuchar"];
 const VOTING = TOTAL - NOT_VOTING.length;
 const NEEDED = Math.floor(VOTING / 2) + 1;
 const SUBTITLE = "Public positions of the 56-member Senate Democratic caucus";
 const KOFI_URL = "https://ko-fi.com/jaysonfras";
-const LAST_UPDATED = "Last updated on November 30th, 2026 at 8:00pm";
+const LAST_UPDATED = "Last updated on November 30th, 2026 at 8:30pm";
 
 const SENATORS = {
   "Support": [
@@ -1213,10 +1213,10 @@ const SENATORS = {
 const NO_POSITION = [
   ["Adam Schiff", "CA"],
   ["Chris Murphy", "CT", "", "Will not be voting in the Dec. 1 leader election due to health reasons."],
-  ["Amy Klobuchar", "MN", "\u2020", "Elected Minnesota governor, so her seat will go to an appointee. Hasn't said publicly where she stands on Schumer."],
+  ["Amy Klobuchar", "MN", "\u2020", "Will not be voting in the Dec. 1 leader election. It's been reported she plans to resign after winning the governor's race."],
 ];
 const NO_POSITION_DEFAULT = "Hasn't said publicly whether they'll back Schumer for majority leader.";
-const NO_POSITION_NOTE = "\u2020 Elected Minnesota governor. Her seat will go to an appointee.";
+const NO_POSITION_NOTE = "\u2020 Elected Minnesota governor. Her seat will go to an appointee. It's also been reported that Amy Klobuchar will abstain from voting as she plans to resign from the Senate after winning the Governor's race.";
 
 /* Previous snapshot for the "On the Record" box, plus who moved since then */
 const PREV = { "Support": 17, "Unclear": 28, "No public position": 2, "Will not support": 2, "Support Van Hollen": 7 };
@@ -1331,7 +1331,7 @@ const CANDIDATES = [
 // a race called, someone announcing, a wave of support, big reported support or rumors, someone reaching 29, a vote date change)
 // NEWS_UPDATED = the check (short form, like LAST_MOVE) that last added a NEWS entry. When it matches the latest check
 // (LAST_UPDATED), the News light at the top of the page is green; otherwise it's orange.
-const NEWS_UPDATED = "Nov. 27, 12 PM";
+const NEWS_UPDATED = "Nov. 30, 8:30 PM";
 const NEWS = [
   ["Nov. 3", "", "significant", "Democrats win back the Senate majority",
     "Democrats flip enough seats on election night to take control of the Senate. Schumer calls it a \"generational remake\" of the chamber, and the question of whether he stays on as leader takes off right away.",
@@ -1458,6 +1458,10 @@ const NEWS = [
     "Sen. Chris Murphy's office says he remains focused on his rehabilitation and won't take part in tomorrow's election. It says he's making progress toward a full recovery and looks forward to returning in the new Congress.",
     "Moved from Unclear to No public position. He's out of the Dec. 1 vote itself.",
     [["Politico", "https://www.politico.com/live-updates/2026/11/30/congress/murphy-out-for-leadership-vote-01185572"]]],
+  ["Nov. 30", "", "no movement", "Klobuchar will abstain from the leader vote",
+    "The Banner reports that Amy Klobuchar will abstain from the vote because she plans to resign from the Senate after winning the governor's race.",
+    "No change. She never gave a public position, so she is shown as not voting.",
+    [["The Banner", "https://www.thebanner.com/politics-power/national-politics/van-hollen-schumer-majority-lead-V3D4UCNBMBHB3JUBRQQWGAIVDA/"]]],
 ];
 /* ======================================================================== */
 
@@ -1765,19 +1769,20 @@ function assignNames() {
     if (idx >= SENATORS[cat].length) return;
     nameSeat(i, cat, idx); used[cat].add(idx);
   });
-  // Murphy's grey marble is clickable: it opens his note like any senator's marble
+  // Grey marbles of senators who are not voting are clickable: each opens their note like any senator's marble
   const npSorted = [...NO_POSITION].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
-  const murphyIdx = npSorted.findIndex(r => NOT_VOTING.includes(r[0]));
-  const murphySeat = lay.findIndex((cat, i) => cat === "No public position" && !taken.has(i));
-  if (murphyIdx >= 0 && murphySeat >= 0) {
-    const mc = circles[murphySeat];
+  NOT_VOTING.forEach(name => {
+    const idx = npSorted.findIndex(r => r[0] === name);
+    const seat = lay.findIndex((cat, i) => cat === "No public position" && !taken.has(i));
+    if (idx < 0 || seat < 0) return;
+    const mc = circles[seat];
     mc.classList.add("onrecord");
-    mc.dataset.cat = "No public position"; mc.dataset.idx = murphyIdx;
+    mc.dataset.cat = "No public position"; mc.dataset.idx = idx;
     mc.setAttribute("tabindex", "0");
-    mc.setAttribute("aria-label", `${npSorted[murphyIdx][0]} (${npSorted[murphyIdx][1]}): No public position`);
-    seatEls["No public position|" + murphyIdx] = mc;
-    taken.add(murphySeat);
-  }
+    mc.setAttribute("aria-label", `${npSorted[idx][0]} (${npSorted[idx][1]}): No public position`);
+    seatEls["No public position|" + idx] = mc;
+    taken.add(seat);
+  });
   drawCandidates();
 }
 
@@ -2450,7 +2455,10 @@ function trackerShareSpec() {
       { label: L("Support"), n: counts["Support"], color: COLORS["Support"], names: SENATORS["Support"].map(name) },
       { label: "Unclear", n: counts["Unclear"], color: COLORS["Unclear"], names: SENATORS["Unclear"].map(name) },
       { label: L("Support Van Hollen"), n: counts["Support Van Hollen"], color: COLORS["Support Van Hollen"], names: (SENATORS["Support Van Hollen"] || []).map(name) },
-      { label: "Opposing Schumer, no pick", n: counts["Will not support"], color: TEXT_COLORS["Will not support"], names: SENATORS["Will not support"].map(name) },
+      { label: "Opposing Schumer, no pick", n: counts["Will not support"], color: TEXT_COLORS["Will not support"], names: SENATORS["Will not support"].map(name),
+        // No public position sits right under the opposing list in the same column
+        sub: { label: "No public position", n: counts["No public position"], color: TEXT_COLORS["No public position"], dot: COLORS["No public position"],
+               names: NOPOS_SORTED.map(p => `${p[0]} (${p[1]})${p[2] || ""}`) } },
     ],
     note: "Senate Democrats elect their leader by secret ballot, expected in December. Senators with no public position are not committed either way.   * Senator-elect",
     sources: `${src}  ·  As of ${stamp}`,
@@ -2482,7 +2490,8 @@ async function drawShareImage(spec, dark = false) {
   const BG = dark ? "#111418" : "#fff", CARD = dark ? "#1b1f24" : "#fff";
   const W = 960, PAD = 60, TOP = spec.ribbon ? 26 : 0;
   const cols = splitColumns(spec.groups);
-  const rows = Math.max(1, ...spec.groups.map((gr, i) => Math.ceil(gr.names.length / cols[i])));
+  const rowsOf = (gr, i) => Math.ceil(gr.names.length / cols[i]) + (gr.sub ? Math.ceil(gr.sub.names.length / cols[i]) + 2.5 : 0);
+  const rows = Math.max(1, ...spec.groups.map((gr, i) => rowsOf(gr, i)));
   const DY = spec.map ? 64 : (spec.candidates || []).length ? 30 : 0;   // room for candidate labels / the map key under the chart
   const LH = 13.4, LIST_Y = 738 + DY;
   const H = Math.max(990 + TOP, Math.ceil(TOP + LIST_Y + rows * LH + 104));
@@ -2690,10 +2699,10 @@ async function drawShareImage(spec, dark = false) {
   dashed(l1x, l1y, l2x, l2y);
   tri(l2x, l2y - 18, 18, 18, MARKF);
   if (spec.won) {
-    font(700, 14); const tw = g.measureText(`${NEEDED}th vote`).width;
+    font(700, 14); const tw = g.measureText(`29th vote`).width;
     checkMark(l2x - tw / 2 - 4, l2y - 31, 9);
-    text(`${NEEDED}th vote`, l2x + 11, l2y - 26, { w: 700, px: 14, color: GREEN_T, align: "center" });
-  } else text(`${NEEDED}th vote`, l2x, l2y - 26, { w: 700, px: 14, color: MARK, align: "center" });
+    text(`29th vote`, l2x + 11, l2y - 26, { w: 700, px: 14, color: GREEN_T, align: "center" });
+  } else text(`29th vote`, l2x, l2y - 26, { w: 700, px: 14, color: MARK, align: "center" });
   text(String(TOTAL), CX2, CY2 - 38, { w: 800, px: 48, align: "center" });
   text("Senate Democrats", CX2, CY2 - 10, { px: 14.5, color: MUTED, align: "center" });
   }
@@ -2718,6 +2727,17 @@ async function drawShareImage(spec, dark = false) {
       g.fillStyle = gr.dot || gr.color; g.beginPath(); g.arc(nx + 3.5, ny - 4.2, 3.4, 0, Math.PI * 2); g.fill();
       text(nm, nx + 12, ny, { px: 12.8, color: "#2b3036", maxW: colW - 24 });
     });
+    if (gr.sub) {
+      const sb = gr.sub, sper = Math.ceil(sb.names.length / n) || 1, sy = LIST_Y + per * LH + 30;
+      text(String(sb.n), x0, sy, { w: 800, px: 26, color: sb.color });
+      font(800, 26); const numW = g.measureText(String(sb.n)).width;
+      text(sb.label.toUpperCase(), x0 + numW + 8, sy - 3, { w: 700, px: 12.5, color: INK, maxW: span - numW - 20 });
+      sb.names.forEach((nm, j) => {
+        const c = Math.floor(j / sper), r = j % sper, nx = x0 + c * colW, ny = sy + 22 + r * LH;
+        g.fillStyle = sb.dot; g.beginPath(); g.arc(nx + 3.5, ny - 4.2, 3.4, 0, Math.PI * 2); g.fill();
+        text(nm, nx + 12, ny, { px: 12.8, color: "#2b3036", maxW: colW - 24 });
+      });
+    }
     ci += n;
   });
 
@@ -3100,7 +3120,7 @@ function shotWinDraw() {
   return async P => {
     const { W, T, PAD } = P;
     let y = shotHeader(P, { title: "Chance of winning since Nov. 11",
-      sub: [["How often each candidate won the 11,111 simulated runs at each hourly check. With 55 voters, every run has a winner. ", 400, T.MUTED], [shotAsOf() + ".", 400, T.MUTED]] });
+      sub: [["How often each candidate won the 11,111 simulated runs at each hourly check. With 54 voters, a 27-27 tie is possible. ", 400, T.MUTED], [shotAsOf() + ".", 400, T.MUTED]] });
     P.rule(y); y += 30;
     y = await shotTrendChart(P, PAD - 10, y, W - 2 * PAD + 20, 420, pts, t0, tEnd, SHOT_WIN_O) + 18;
     const n = last[7] && !/^No change/.test(last[7]) ? last[7] : "";
@@ -4101,6 +4121,7 @@ const SIM_HISTORY = [
   ["Nov. 30, 5 PM", 31.62, 26, 37, 78, 15.6, 6.5, "No change in public positions."],
   ["Nov. 30, 6 PM", 31.62, 26, 37, 78, 15.6, 6.5, "No change in public positions."],
   ["Nov. 30, 7 PM", 31.21, 26, 36, 82.7, 17.3, 0, "Chris Murphy moved from Unclear to No public position: he will not vote in the Dec. 1 leader election due to health reasons. 55 senators now vote, so 28 wins."],
+  ["Nov. 30, 8:30 PM", 30.52, 26, 35, 78.5, 14.7, 6.9, "Amy Klobuchar is reported to be abstaining because she plans to resign from the Senate after winning the governor's race (The Banner). 54 senators now vote, so 28 is a majority, and a 27-27 tie is possible."],
   ["Nov. 30, 8 PM", 31.21, 26, 36, 82.7, 17.3, 0, "No change in public positions."],
 ];
 
@@ -4262,8 +4283,8 @@ function simStamp(label) {   // "Nov. 13, 4 PM" or "Dec. 1" -> hours since Jan 1
   return Date.UTC(2026, SIM_MONTHS[m[1]], +m[2], h, +(m[4] || 0)) / 3600000;
 }
 const simWin = p => Math.round(10 * (p[4] + p[6] / 2)) / 10;
-// Trend points from Nov. 30, 7 PM on are counted with 55 voters; earlier points still had Murphy voting.
-const votingAt = p => { const t = simStamp(p[0]); return t != null && t >= simStamp("Nov. 30, 7 PM") ? VOTING : TOTAL; };   // a 28-28 tie counts as a coin flip
+// Trend points: 56 voters before Nov. 30, 7 PM, 55 from 7 PM (Murphy out), and 54 from 8:30 PM (Klobuchar out too).
+const votingAt = p => { const t = simStamp(p[0]); if (t == null) return TOTAL; return t >= simStamp("Nov. 30, 8:30 PM") ? VOTING : t >= simStamp("Nov. 30, 7 PM") ? TOTAL - 1 : TOTAL; };   // a 28-28 tie counts as a coin flip
 let simTrendClose = null;
 function simTrend() {
   const pts = SIM_HISTORY.filter(p => simStamp(p[0]) != null);
@@ -4723,9 +4744,9 @@ function simMethod() {
     <p>The <b>strength</b> is how solid that one piece of evidence is, from 0.25 (one outlet's read, or an old statement) to 1 (said it themselves, holds the post, or is on the bill). A factor's points are <b>weight × strength</b>, counted as plus for Schumer and minus for Van Hollen. For example, a senator who said on the record they'll back Schumer gets 2.00 × 1 = <b>+2.00</b>. One who said they won't back Schumer but hasn't picked Van Hollen gets 2.00 × 0.75 = <b>−1.50</b>. A Medicare for All cosponsor gets 0.50 × 0.5 = <b>−0.25</b>. The points in each senator's "Why" list are already multiplied out.</p>
     <p>A senator's score is all their points added up. A score turns into odds with a logistic curve (steepness ${S.k}), capped at ${Math.round(S.ceiling * 100)}% and ${Math.round(S.floor * 100)}% because the ballot is secret. Schumer and Van Hollen always vote for themselves.</p>
     <p>Each run also draws shared swings: one for the whole caucus, one for senators tied to the progressive wing (Medicare for All, "Fight Club"), one for senators tied to leadership (party posts, committee gavels, Schumer recruits), and one for each state's pair. Locking a senator swaps their public-stance line for a full on-record endorsement (+2.00 or −2.00) and redoes every run with the same seed, so they're scored like any senator who has endorsed, still capped at ${Math.round(S.ceiling * 100)}%, and nobody else's odds change. The runs use a fixed seed, so everyone sees the same ${simFmt(SIM.N_RUNS)}.</p>
-    <p><b>Chris Murphy</b> is locked at 100% not voting, so he is removed from every run. That leaves 55 senators voting, and 28 wins.</p>
+    <p><b>Chris Murphy</b> and <b>Amy Klobuchar</b> are locked at 100% not voting, so they are removed from every run. That leaves 54 senators voting, and 28 wins.</p>
     <p>The vote is set for <b>${LEADER_VOTE.date}</b>. If it gets moved up, every senator except the two candidates gets a small nudge toward Schumer, worth about <b>1.25 votes</b> in total, since an earlier vote leaves less time for defections and reads as a show of confidence.${LEADER_VOTE.movedUp ? " <b>That nudge is on now.</b>" : ""}</p>
-    <p>The two charts at the top go back to the tracker's launch on Nov. 11. Earlier points were rebuilt from each senator's tracker position at that hour, using the same factors and weights, and only at times inside the hourly check window (8 AM to 1 AM through Nov. 14, 9 AM to midnight since). With 55 voters, a tie is impossible.</p>`;
+    <p>The two charts at the top go back to the tracker's launch on Nov. 11. Earlier points were rebuilt from each senator's tracker position at that hour, using the same factors and weights, and only at times inside the hourly check window (8 AM to 1 AM through Nov. 14, 9 AM to midnight since). With 54 voters, a 27-27 tie is possible.</p>`;
 }
 document.addEventListener("click", e => {
   if (view !== "sims") return;
