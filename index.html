@@ -1257,7 +1257,7 @@ const VOTING = TOTAL - NOT_VOTING.length;
 const NEEDED = Math.floor(VOTING / 2) + 1;
 const SUBTITLE = "Public positions of the 56-member Senate Democratic caucus";
 const KOFI_URL = "https://ko-fi.com/jaysonfras";
-const LAST_UPDATED = "Last updated on December 1st, 2026 at 12:00pm";
+const LAST_UPDATED = "Last updated on December 1st, 2026 at 12:15pm";
 
 const SENATORS = {
   "Support": [
@@ -1279,6 +1279,7 @@ const SENATORS = {
     ["Mark Warner", "VA", "Said on Nov. 25: \"Nobody worked harder than Chuck Schumer to secure this historic majority, and he has earned my vote to serve another two years as leader\" (Punchbowl News' Andrew Desiderio on <a href='https://x.com/andrewdesiderio/status/2125682182870147224' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
     ["Tim Kaine", "VA", "Gave the speech nominating Schumer for majority leader at the Dec. 1 caucus vote."],
     ["Sherrod Brown", "OH", "Senator-elect recruited by Schumer. Publicly supports him.", true],
+    ["Scott Colom", "MS", "Voted for Schumer in the Dec. 1 leader vote, <a href='https://x.com/patricksvitek/status/2127809449037631946' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Patrick Svitek reported on X</a>.", true],
   ],
   "Unclear": [
     ["Cory Booker", "NJ", "Praised Schumer's handling of the midterms but hasn't committed."],
@@ -1301,7 +1302,6 @@ const SENATORS = {
     ["James Talarico", "TX", "Declined to affirm support when asked.", true],
     ["Chris Pappas", "NH", "Declined to affirm support when asked.", true],
     ["Roy Cooper", "NC", "Recruited by Schumer, but hasn't publicly committed.", true],
-    ["Scott Colom", "MS", "Won his Mississippi race. Noncommittal on Schumer; wants more geographic diversity in party leadership.", true],
     ["Mary Peltola", "AK", "Won her Alaska race (called by VoteHub on Nov. 14). No stated position on the leader race yet.", true],
     ["Annie Andrews", "SC", "Told reporters on Nov. 17 she hasn't decided and is meeting with Schumer and Van Hollen before choosing, though she still wants generational change (<a href='https://www.postandcourier.com/politics/andrews-undecided-in-senate-leadership-vote/article_55b77f6d-b54b-412f-ae65-fead6a90feb3.html' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Post and Courier</a>, <a href='https://scdailygazette.com/2026/11/17/after-calling-for-a-new-generation-of-leadership-sc-sen-elect-andrews-is-undecided-on-her-vote/' target='_blank' rel='noopener' onclick='event.stopPropagation()'>SC Daily Gazette</a>).", true],
   ],
@@ -1335,11 +1335,11 @@ const NO_POSITION_DEFAULT = "Hasn't said publicly whether they'll back Schumer f
 const NO_POSITION_NOTE = "\u2020 Elected Minnesota governor. Her seat will go to an appointee. It's also been reported that Amy Klobuchar will abstain from voting as she plans to resign from the Senate after winning the Governor's race.";
 
 /* Previous snapshot for the "On the Record" box, plus who moved since then */
-const PREV = { "Support": 18, "Unclear": 23, "No public position": 3, "Will not support": 3, "Support Van Hollen": 9 };
-const PREV_LABEL = "Change since Dec. 1, 11:45 AM";
+const PREV = { "Support": 18, "Unclear": 23, "No public position": 3, "Will not support": 2, "Support Van Hollen": 10 };
+const PREV_LABEL = "Change since Dec. 1, 12 PM";
 // When the senators in MOVERS moved (short form, e.g. "Nov. 12, 9 AM"). LAST_UPDATED at the top is the time of the
 // latest check, even when that check found no change; if the two differ, the page says there was no change.
-const LAST_MOVE = "Dec. 1, 12 PM";
+const LAST_MOVE = "Dec. 1, 12:15 PM";
 // Date of the closed-door leader vote. Set movedUp to true only if reputable outlets report the vote was moved earlier (and update date).
 const LEADER_VOTE = { date: "Dec. 1", movedUp: false };
 // Result of the leader vote. Once set, the winner gets a green check on every tab.
@@ -1347,6 +1347,7 @@ const LEADER_RESULT = { winner: "Chuck Schumer", tally: "38-12", when: "Dec. 1, 
 // Senators who said after the vote how they cast their secret ballot. [1 = Schumer, 0 = Van Hollen (or the name of someone else), what they said, [outlet, link]]
 // The Simulations tab shows them at 100% for that side; the 11,111 runs themselves stay frozen as they were before the vote.
 const CONFIRMED_VOTES = {
+  "Scott Colom": [1, "Voted for Schumer, <a href='https://x.com/patricksvitek/status/2127809449037631946' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Patrick Svitek reported on X</a>.", null],
   "Tim Kaine": [1, "Gave the speech nominating Schumer for majority leader at the caucus vote.", null],
   "Adam Hamilton": [0, "Voted for Van Hollen, <a href='https://x.com/igorbobic/status/2127808197553754385' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>.", null],
   "Troy Jackson": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
@@ -1364,7 +1365,7 @@ const OTHER_VOTE_COLOR = "#FF499E";   // votes for someone other than Schumer or
 const OTHER_VOTE_NOTE = "Josh Turek <a href='https://x.com/avanidkalra/status/2127801948984238149' target='_blank' rel='noopener' onclick='event.stopPropagation()'>told reporters</a> that he voted for Tammy Duckworth for Senate Majority Leader. This is an unexpected move and was never a part of the simulations leading up to the vote.";
 // Each move: [name, moved FROM, moved TO]. Listed in the order they happened; the page animates them one at a time.
 const MOVERS = [
-  ["Adam Hamilton (KS)", "Will not support", "Support Van Hollen"],
+  ["Scott Colom (MS)", "Unclear", "Support"],
 ];
 
 // Previous Updates timeline. One entry per update that moved anyone, oldest first; add new entries at the END.
@@ -1462,6 +1463,9 @@ const HISTORY = [
   ["Dec. 1, 12 PM", "", [
     ["Adam Hamilton", "KS", "Will not support", "Support Van Hollen", "Voted for Van Hollen, <a href='https://x.com/igorbobic/status/2127808197553754385' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>."],
   ]],
+  ["Dec. 1, 12:15 PM", "", [
+    ["Scott Colom", "MS", "Unclear", "Support", "Voted for Schumer, <a href='https://x.com/patricksvitek/status/2127809449037631946' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Patrick Svitek reported on X</a>."],
+  ]],
 ];
 
 // Senators running for leader. Their own marble gets a green dotted ring, its own color and a label.
@@ -1481,7 +1485,7 @@ const CANDIDATES = [
 // a race called, someone announcing, a wave of support, big reported support or rumors, someone reaching 29, a vote date change)
 // NEWS_UPDATED = the check (short form, like LAST_MOVE) that last added a NEWS entry. When it matches the latest check
 // (LAST_UPDATED), the News light at the top of the page is green; otherwise it's orange.
-const NEWS_UPDATED = "Dec. 1, 12 PM";
+const NEWS_UPDATED = "Dec. 1, 12:15 PM";
 const NEWS = [
   ["Nov. 3", "", "significant", "Democrats win back the Senate majority",
     "Democrats flip enough seats on election night to take control of the Senate. Schumer calls it a \"generational remake\" of the chamber, and the question of whether he stays on as leader takes off right away.",
@@ -1632,6 +1636,10 @@ const NEWS = [
     "Sen.-elect Adam Hamilton of Kansas voted for Van Hollen. He had said during his campaign that he wouldn't vote for Schumer but never named a pick before the ballot.",
     "Hamilton moved from Opposing Schumer to Support Van Hollen. That makes 10 of Van Hollen's 12 votes known.",
     [["Igor Bobic (X)", "https://x.com/igorbobic/status/2127808197553754385"]]],
+  ["Dec. 1", "12:15 PM", "movement", "Colom voted for Schumer",
+    "Sen.-elect Scott Colom of Mississippi voted for Schumer. Before the vote he wouldn't commit and said he wanted more geographic diversity in party leadership.",
+    "Colom moved from Unclear to Support Schumer.",
+    [["Patrick Svitek (X)", "https://x.com/patricksvitek/status/2127809449037631946"]]],
 ];
 /* ======================================================================== */
 
