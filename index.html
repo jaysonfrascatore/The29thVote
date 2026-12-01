@@ -539,6 +539,9 @@
   .pv-fine { font-size: 12.5px; color: var(--muted); text-align: center; margin: 12px auto 0; max-width: 640px; line-height: 1.45; }
   .pv-list { list-style: none; padding: 0; margin: 0 auto; max-width: 620px; display: grid; gap: 10px; }
   .pv-list .avatar { box-shadow: 0 0 0 2px var(--bgx, #fff), 0 0 0 3.5px #2e9e5b; }
+  .pv-h3 { max-width: 620px; margin: 16px auto 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .pv-h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .pv-h3 span { font-weight: 500; color: var(--muted); font-size: 13px; }
   .pv-list li { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; border: 1.5px solid var(--rule); border-radius: 12px; padding: 10px 14px; }
   .pv-list b { font-size: 15px; } .pv-list .to { font-size: 13px; font-weight: 700; margin-left: 6px; }
   .pv-list .why { font-size: 13.5px; line-height: 1.4; margin-top: 2px; }
@@ -1214,7 +1217,7 @@
     </a>
     </div>
     <p class="note">Senate Democrats elect their leader by secret ballot, expected in December. Senators with no public position are not committed either way. <span style="white-space:nowrap">* Senator-elect</span></p>
-    <p class="src">Sources: CBS News, CBC, Boston Globe, Roll Call, CNN, The Hill, PolitiFact, Washington Times, Washington Examiner, Epoch Times, Punchbowl News, New Republic, NBC News, Spokesman-Review, NBC5 (WPTZ), States Newsroom, Politico, VoteHub, The Washington Sun, Post and Courier, SC Daily Gazette, Bangor Daily News, WMTW, The New Yorker, X &nbsp;·&nbsp; <span style="white-space:nowrap">Created by Jayson Frascatore</span></p>
+    <p class="src">Sources: CBS News, CBC, Boston Globe, Roll Call, CNN, The Hill, PolitiFact, Washington Times, Washington Examiner, Epoch Times, Punchbowl News, New Republic, NBC News, Spokesman-Review, NBC5 (WPTZ), States Newsroom, Politico, VoteHub, The Washington Sun, Post and Courier, SC Daily Gazette, Bangor Daily News, WMTW, The New Yorker, The Baltimore Sun, Al Jazeera, X &nbsp;·&nbsp; <span style="white-space:nowrap">Created by Jayson Frascatore</span></p>
   </footer>
 </div>
 
@@ -1247,7 +1250,7 @@ const VOTING = TOTAL - NOT_VOTING.length;
 const NEEDED = Math.floor(VOTING / 2) + 1;
 const SUBTITLE = "Public positions of the 56-member Senate Democratic caucus";
 const KOFI_URL = "https://ko-fi.com/jaysonfras";
-const LAST_UPDATED = "Last updated on December 1st, 2026 at 11:00am";
+const LAST_UPDATED = "Last updated on December 1st, 2026 at 11:30am";
 
 const SENATORS = {
   "Support": [
@@ -1278,7 +1281,6 @@ const SENATORS = {
     ["Ben Ray Luján", "NM", "Deflected when asked, pointing out no one is running against Schumer yet."],
     ["Alex Padilla", "CA", "Declined to commit without further conversation."],
     ["Martin Heinrich", "NM", "Won't publicly commit to backing Schumer yet."],
-    ["Ed Markey", "MA", "Asked after his reelection whether he'd back Schumer, he sidestepped it and said Schumer had called to congratulate him (Boston Globe, Nov. 5)."],
     ["Tammy Duckworth", "IL", "Told The Epoch Times Schumer is \"the only one who's declared\" so far, and that she'll \"consider all options\" if someone else gets in."],
     ["Chris Coons", "DE", "Posted on Nov. 13 that the caucus needs \"a leadership team that shows we hear them,\" calling it a vigorous debate over experience and vision, without backing either candidate (<a href='https://x.com/ChrisCoons/status/2121280335321399705' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
     ["Maria Cantwell", "WA", "Told the Spokesman-Review on Nov. 4 she'll \"listen to the debate\" but that Schumer deserves \"points for this big victory,\" without saying she'd vote for him."],
@@ -1304,6 +1306,7 @@ const SENATORS = {
     ["Jeff Merkley", "OR", "Posted on Nov. 13 that Americans want government for the people, not the powerful, and \"@ChrisVanHollen is that leader\" (<a href='https://x.com/SenJeffMerkley/status/2121328108854751475' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
     ["Elissa Slotkin", "MI", "Said in a video posted on Nov. 19 that she'll back Van Hollen, adding \"I don't think that Sen. Schumer is best positioned to be our next leader\" (The Washington Sun, <a href='https://x.com/SenatorSlotkin/status/2123555725339226549' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
     ["Peter Welch", "VT", "Confirmed he voted for Van Hollen in the Dec. 1 leader vote, Igor Bobic reported (<a href='https://x.com/igorbobic/status/2127795014734594443' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
+    ["Ed Markey", "MA", "Said after the Dec. 1 vote that he voted for Van Hollen (<a href='https://www.aljazeera.com/news/2026/12/1/democrats-pick-old-guard-schumer-in-senate-majority-leader-race' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Al Jazeera</a>, <a href='https://x.com/senmarkey/status/2127793656044093583' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
     ["Abdul El-Sayed", "MI", "Reiterated his support for Van Hollen after Van Hollen announced on Nov. 12 (CNN). First backed him for leader in April.", true],
     ["Peggy Flanagan", "MN", "Announced on X on Nov. 13 that she's backing Van Hollen for leader. Had already called for new leadership.", true],
     ["Troy Jackson", "ME", "Said in a statement on Nov. 25 that it's \"time for a change in leadership\" and \"I'll be voting for Senator Van Hollen\" (<a href='https://www.bangordailynews.com/2026/11/25/politics/washington/maine-troy-jackson-chris-van-hollen-senate-majority-leader-support/' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Bangor Daily News</a>, <a href='https://www.wmtw.com/article/maine-sen-elect-troy-jackson-support-van-hollen-majority-leader/74533877' target='_blank' rel='noopener' onclick='event.stopPropagation()'>WMTW</a>). Had long said he wouldn't back Schumer.", true],
@@ -1325,11 +1328,11 @@ const NO_POSITION_DEFAULT = "Hasn't said publicly whether they'll back Schumer f
 const NO_POSITION_NOTE = "\u2020 Elected Minnesota governor. Her seat will go to an appointee. It's also been reported that Amy Klobuchar will abstain from voting as she plans to resign from the Senate after winning the Governor's race.";
 
 /* Previous snapshot for the "On the Record" box, plus who moved since then */
-const PREV = { "Support": 17, "Unclear": 27, "No public position": 3, "Will not support": 2, "Support Van Hollen": 7 };
-const PREV_LABEL = "Change since Nov. 30, 7 PM";
+const PREV = { "Support": 18, "Unclear": 25, "No public position": 3, "Will not support": 2, "Support Van Hollen": 8 };
+const PREV_LABEL = "Change since Dec. 1, 11 AM";
 // When the senators in MOVERS moved (short form, e.g. "Nov. 12, 9 AM"). LAST_UPDATED at the top is the time of the
 // latest check, even when that check found no change; if the two differ, the page says there was no change.
-const LAST_MOVE = "Dec. 1, 11 AM";
+const LAST_MOVE = "Dec. 1, 11:30 AM";
 // Date of the closed-door leader vote. Set movedUp to true only if reputable outlets report the vote was moved earlier (and update date).
 const LEADER_VOTE = { date: "Dec. 1", movedUp: false };
 // Result of the leader vote. Once set, the winner gets a green check on every tab.
@@ -1338,12 +1341,19 @@ const LEADER_RESULT = { winner: "Chuck Schumer", tally: "38-12", when: "Dec. 1, 
 // The Simulations tab shows them at 100% for that side; the 11,111 runs themselves stay frozen as they were before the vote.
 const CONFIRMED_VOTES = {
   "Tim Kaine": [1, "Gave the speech nominating Schumer for majority leader at the caucus vote.", null],
+  "Troy Jackson": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
+  "Chris Van Hollen": [0, "Voted for himself.", null],
+  "Ed Markey": [0, "Said after the vote that he voted for Van Hollen.", ["Ed Markey on X", "https://x.com/senmarkey/status/2127793656044093583"]],
+  "Abdul El-Sayed": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
+  "Elissa Slotkin": [0, "Voted for Van Hollen, as she said she would before the vote.", null],
+  "Peggy Flanagan": [0, "Voted for Van Hollen, as she said she would before the vote.", null],
+  "Jeff Merkley": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
+  "Bernie Sanders": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
   "Peter Welch": [0, "Confirmed he voted for Van Hollen, Igor Bobic reported on X.", ["Igor Bobic on X", "https://x.com/igorbobic/status/2127795014734594443"]],
 };
 // Each move: [name, moved FROM, moved TO]. Listed in the order they happened; the page animates them one at a time.
 const MOVERS = [
-  ["Tim Kaine (VA)", "Unclear", "Support"],
-  ["Peter Welch (VT)", "Unclear", "Support Van Hollen"],
+  ["Ed Markey (MA)", "Unclear", "Support Van Hollen"],
 ];
 
 // Previous Updates timeline. One entry per update that moved anyone, oldest first; add new entries at the END.
@@ -1432,6 +1442,9 @@ const HISTORY = [
     ["Tim Kaine", "VA", "Unclear", "Support", "Gave the speech nominating Schumer for majority leader at the caucus vote."],
     ["Peter Welch", "VT", "Unclear", "Support Van Hollen", "Confirmed he voted for Van Hollen, Igor Bobic reported on X."],
   ]],
+  ["Dec. 1, 11:30 AM", "", [
+    ["Ed Markey", "MA", "Unclear", "Support Van Hollen", "Said after the vote that he voted for Van Hollen (Al Jazeera, X)."],
+  ]],
 ];
 
 // Senators running for leader. Their own marble gets a green dotted ring, its own color and a label.
@@ -1451,7 +1464,7 @@ const CANDIDATES = [
 // a race called, someone announcing, a wave of support, big reported support or rumors, someone reaching 29, a vote date change)
 // NEWS_UPDATED = the check (short form, like LAST_MOVE) that last added a NEWS entry. When it matches the latest check
 // (LAST_UPDATED), the News light at the top of the page is green; otherwise it's orange.
-const NEWS_UPDATED = "Dec. 1, 11 AM";
+const NEWS_UPDATED = "Dec. 1, 11:30 AM";
 const NEWS = [
   ["Nov. 3", "", "significant", "Democrats win back the Senate majority",
     "Democrats flip enough seats on election night to take control of the Senate. Schumer calls it a \"generational remake\" of the chamber, and the question of whether he stays on as leader takes off right away.",
@@ -1585,11 +1598,15 @@ const NEWS = [
   ["Dec. 1", "10:50 AM", "significant", "Schumer elected Senate Majority Leader, 38-12",
     "Senate Democrats picked Chuck Schumer over Chris Van Hollen in this morning's closed-door secret ballot, 38 to 12. He'll lead the new Democratic majority in the next Congress.",
     "The race is over. Schumer now has a green check across the site. The groups still show what each senator said publicly before the vote, since the ballot itself was secret.",
-    [["The Baltimore Sun (X)", "https://x.com/baltimoresun/status/2127794821154648414"], ["Washington Examiner", "https://www.washingtonexaminer.com/news/senate/4817393/schumer-van-hollen-senate-majority-leader/"]]],
+    [["The Baltimore Sun (X)", "https://x.com/baltimoresun/status/2127794821154648414"], ["The New Republic", "https://newrepublic.com/post/218460/chuck-schumer-wins-senate-leader-chris-van-hollen"], ["Washington Examiner", "https://www.washingtonexaminer.com/news/senate/4817393/schumer-van-hollen-senate-majority-leader/"]]],
   ["Dec. 1", "11 AM", "movement", "Kaine and Welch say how they voted",
     "Sen. Tim Kaine gave the speech nominating Schumer for majority leader, and Sen. Peter Welch confirmed he voted for Van Hollen.",
     "Kaine moved from Unclear to Support Schumer, and Welch from Unclear to Support Van Hollen. The Simulations tab stays frozen as it was before the vote.",
     [["Igor Bobic (X)", "https://x.com/igorbobic/status/2127795014734594443"]]],
+  ["Dec. 1", "11:30 AM", "movement", "Markey says he voted for Van Hollen",
+    "Sen. Ed Markey said after the vote that he cast his ballot for Van Hollen. Van Hollen's other public backers also voted for him, bringing the known Van Hollen votes to 9 of his 12.",
+    "Markey moved from Unclear to Support Van Hollen. Senators who revealed their vote after the ballot have a green ring on the tracker and are listed on the Post-Vote Analysis tab.",
+    [["Ed Markey (X)", "https://x.com/senmarkey/status/2127793656044093583"], ["Al Jazeera", "https://www.aljazeera.com/news/2026/12/1/democrats-pick-old-guard-schumer-in-senate-majority-leader-race"]]],
 ];
 /* ======================================================================== */
 
@@ -1922,7 +1939,7 @@ function drawRevealed() {
   Object.keys(CONFIRMED_VOTES).forEach(name => {
     for (const cat of Object.keys(SENATORS)) {
       const idx = SENATORS[cat].findIndex(p => p[0] === name); if (idx < 0) continue;
-      const c = seatEls[cat + "|" + idx]; if (!c) continue;
+      const c = seatEls[cat + "|" + idx]; if (!c || candFor(name)) continue;
       const ring = document.createElementNS(NS, "circle");
       ring.setAttribute("cx", c.getAttribute("cx")); ring.setAttribute("cy", c.getAttribute("cy")); ring.setAttribute("r", R.toFixed(2));
       ring.setAttribute("class", "rev-ring");
@@ -4685,7 +4702,7 @@ function simList() {
   rows.forEach(r => { r.shift = r.share - r.b; r.lab = r.p.fixed != null ? (r.p.fixed ? "Safe Schumer" : "Safe Van Hollen") : simLabel(r.share); });
   // Senators who confirmed their vote after the ballot show at 100% for that side. Their pre-vote run counts are kept below the bar.
   const CV = typeof CONFIRMED_VOTES !== "undefined" ? CONFIRMED_VOTES : {};
-  rows.forEach(r => { const cv = CV[r.p.name]; if (!cv) return; r.cv = cv; r.runShare = r.share; r.share = cv[0]; r.shift = 0; r.lab = cv[0] ? "Safe Schumer" : "Safe Van Hollen"; });
+  rows.forEach(r => { const cv = CV[r.p.name]; if (!cv || r.p.fixed != null) return; r.cv = cv; r.runShare = r.share; r.share = cv[0]; r.shift = 0; r.lab = cv[0] ? "Safe Schumer" : "Safe Van Hollen"; });
   const row = r => {
     const p = r.p, lk = simLocks[p.name], pctS = Math.round(1000 * r.share) / 10, cnt = st.kept ? st.per[r.i] : 0, c = SIM_GC[r.lab];
     const ccat = r.cv ? (r.cv[0] ? "Support" : "Support Van Hollen") : p.cat;
@@ -5192,7 +5209,7 @@ renderNews();
 { const f = document.getElementById("simFrozen"); if (f) f.hidden = !(typeof LEADER_RESULT !== "undefined" && LEADER_RESULT); }
 // Built from LEADER_RESULT, the tracker's log up to the vote, CONFIRMED_VOTES and the frozen pre-vote simulations.
 const PV_SRC = {
-  result: [["The Baltimore Sun (X)", "https://x.com/baltimoresun/status/2127794821154648414"], ["Washington Examiner", "https://www.washingtonexaminer.com/news/senate/4817393/schumer-van-hollen-senate-majority-leader/"]],
+  result: [["The Baltimore Sun (X)", "https://x.com/baltimoresun/status/2127794821154648414"], ["The New Republic", "https://newrepublic.com/post/218460/chuck-schumer-wins-senate-leader-chris-van-hollen"], ["Washington Examiner", "https://www.washingtonexaminer.com/news/senate/4817393/schumer-van-hollen-senate-majority-leader/"]],
   abc: ["ABC News", "https://www.yahoo.com/news/politics/articles/majority-leader-vote-between-schumer-102240637.html"],
 };
 (function () {
@@ -5244,9 +5261,12 @@ function renderAnalysis() {
   // confirmed votes
   const CV = typeof CONFIRMED_VOTES !== "undefined" ? CONFIRMED_VOTES : {};
   const findSt = n => { for (const c of Object.keys(SENATORS)) { const x = SENATORS[c].find(q => q[0] === n); if (x) return x[1]; } const y = NO_POSITION.find(q => q[0] === n); return y ? y[1] : ""; };
-  const cvList = Object.entries(CV).map(([n, [side, why, src]]) => { const st = findSt(n);
+  const cvItem = ([n, [side, why, src]]) => { const st = findSt(n);
     return `<li>${avatar(n, st, side ? "#2F6FD0" : "#12A6CC", 46)}<div><b>${n}</b> <span style="color:var(--muted)">${STATE_NAMES[st] || st}</span><span class="to" style="color:${side ? "var(--pS)" : "#0e8cab"}">Voted ${side ? "Schumer" : "Van Hollen"}</span>
-      <div class="why">${why}${src ? ` ${lnk(src)}` : ""}</div></div></li>`; }).join("");
+      <div class="why">${why}${src ? ` ${lnk(src)}` : ""}</div></div></li>`; };
+  const cvS = Object.entries(CV).filter(e => e[1][0] === 1), cvV = Object.entries(CV).filter(e => e[1][0] === 0);
+  const cvGroup = (rows, side, total) => rows.length ? `<h3 class="pv-h3" style="--c:${side ? "var(--pS)" : "var(--pV)"}">Voted ${side ? "Schumer" : "Van Hollen"} <span>${rows.length} of ${total} known</span></h3><ul class="pv-list">${rows.map(cvItem).join("")}</ul>` : "";
+  const cvList = cvS.length + cvV.length ? cvGroup(cvS, 1, S) + cvGroup(cvV, 0, V) : "";
   // simulations
   const st = simBase, kept = st.kept, last = simPreVote().slice(-1)[0];
   let ge = 0, vle = 0; for (let k = 0; k < st.hist.length; k++) { if (k >= S) ge += st.hist[k]; if (VOTING - k <= V) vle += st.hist[k]; }
@@ -5268,7 +5288,7 @@ function renderAnalysis() {
     <section class="pv-sec"><h2>Public positions vs. the final vote</h2>
       <p class="sub">Among the ${VOTING} senators expected to vote. Chris Murphy and Amy Klobuchar sat this one out.</p>
       ${bars}${tiles}
-      <p class="pv-fine">${r.win} + ${r.lose} = ${cast} votes, ${gone} short of the ${VOTING} senators expected to vote. The reports we've seen don't say what happened to the other ${gone}. The ballot was secret, so the tracker's groups still show what each senator said in public.</p>
+      <p class="pv-fine">${r.win} + ${r.lose} = ${cast} votes, ${gone} short of the ${VOTING} senators expected to vote. The New Republic reported that Chris Murphy and Dick Durbin missed the vote. The reports we've seen don't account for the rest. The ballot was secret, so the tracker's groups still show what each senator said in public.</p>
     </section>
     <hr>
     <section class="pv-sec"><h2>What each side said going in</h2>
@@ -5277,7 +5297,7 @@ function renderAnalysis() {
         <div class="pv-quote" style="--c:#12A6CC"><b>Van Hollen</b> said before the vote that he had support from <q>north of 15</q> senators.<span class="out">He finished with ${V}. ${lnk(PV_SRC.abc)}</span></div>
       </div>
     </section>
-    ${cvList ? `<hr><section class="pv-sec"><h2>Senators who've said how they voted</h2><p class="sub">The ballot was secret. These senators have shared their vote since, and moved on the tracker.</p><ul class="pv-list">${cvList}</ul></section>` : ""}
+    ${cvList ? `<hr><section class="pv-sec"><h2>Senators who've said how they voted</h2><p class="sub">The ballot was secret. These senators have shared how they voted since, and have a green ring on the tracker.</p>${cvList}</section>` : ""}
     <hr>
     <section class="pv-sec"><h2>How the simulations did</h2><p class="sub">The 11,111 runs as they stood before the vote.</p>${simT}</section>`;
 }
