@@ -1363,6 +1363,8 @@ const PREV_LABEL = "Change since Dec. 1, 12:15 PM";
 const LAST_MOVE = "Dec. 1, 2:15 PM";
 // Date of the closed-door leader vote. Set movedUp to true only if reputable outlets report the vote was moved earlier (and update date).
 const LEADER_VOTE = { date: "Dec. 1", movedUp: false };
+// Hourly automatic checks ended after the 2 PM check on Dec. 1. Set back to true to show the "Next Update" countdown again.
+const AUTO_UPDATES = false;
 // Result of the leader vote. Once set, the winner gets a green check on every tab.
 const LEADER_RESULT = { winner: "Chuck Schumer", tally: "38-12", when: "Dec. 1, 10:50 AM" };
 // Senators who said after the vote how they cast their secret ballot. [1 = Schumer, 0 = Van Hollen, the name of someone else, or null = abstained; what they said; [outlet, link]]
@@ -5390,6 +5392,7 @@ const CLOCK_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" s
 const ampm = h => (h % 12 || 12) + (h < 12 ? "am" : "pm");
 function tickNextUp() {
   if (!nextUpEl || !etFmt) return;
+  if (typeof AUTO_UPDATES !== "undefined" && !AUTO_UPDATES) { nextUpEl.style.display = "none"; return; }
   const parts = {}; etFmt.formatToParts(new Date()).forEach(x => parts[x.type] = +x.value);
   const H = parts.hour % 24, M = parts.minute, S = parts.second;
   if (!CHECK_SKIP.includes(H) && M < CHECK_GRACE) {
