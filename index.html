@@ -1282,7 +1282,7 @@ const VOTING = TOTAL - NOT_VOTING.length;
 const NEEDED = Math.floor(VOTING / 2) + 1;
 const SUBTITLE = "Public positions of the 56-member Senate Democratic caucus";
 const KOFI_URL = "https://ko-fi.com/jaysonfras";
-const LAST_UPDATED = "Last updated on December 1st, 2026 at 2:15pm";
+const LAST_UPDATED = "Last updated on December 1st, 2026 at 3:15pm";
 
 const SENATORS = {
   "Support": [
@@ -1299,7 +1299,7 @@ const SENATORS = {
     ["Angus King", "ME", "Independent who caucuses with Democrats. Backs Schumer."],
     ["Catherine Cortez Masto", "NV", "Posted on Nov. 12 that Schumer was \"instrumental\" in winning the majority: \"I will be supporting him as our Democratic leader\" (CBC)."],
     ["Jacky Rosen", "NV", "Endorsed Schumer on Nov. 12, saying he has \"the experience and the fight to continue leading our diverse caucus\" (CBS News)."],
-    ["Angela Alsobrooks", "MD", "Told Politico on Nov. 2 that she's supporting Schumer, and Politico again listed her among his public backers on Nov. 15."],
+    ["Angela Alsobrooks", "MD", "<a href='https://x.com/sen_alsobrooks/status/2127828873735725287' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Said on X</a> after the Dec. 1 leader vote that she voted for Schumer. Had told Politico on Nov. 2 that she's supporting him."],
     ["Mazie Hirono", "HI", "Told The Washington Sun she has \"a long history with Chuck\" and that he's helped her on \"some pretty important necessary things.\""],
     ["Mark Warner", "VA", "Said on Nov. 25: \"Nobody worked harder than Chuck Schumer to secure this historic majority, and he has earned my vote to serve another two years as leader\" (Punchbowl News' Andrew Desiderio on <a href='https://x.com/andrewdesiderio/status/2125682182870147224' target='_blank' rel='noopener' onclick='event.stopPropagation()'>X</a>)."],
     ["Tim Kaine", "VA", "Gave the speech nominating Schumer for majority leader at the Dec. 1 caucus vote."],
@@ -1376,6 +1376,7 @@ const LEADER_RESULT = { winner: "Chuck Schumer", tally: "38-12", when: "Dec. 1, 
 const CONFIRMED_VOTES = {
   "Scott Colom": [1, "Voted for Schumer, <a href='https://x.com/patricksvitek/status/2127809449037631946' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Patrick Svitek reported on X</a>.", null],
   "Tim Kaine": [1, "Gave the speech nominating Schumer for majority leader at the caucus vote.", null],
+  "Angela Alsobrooks": [1, "<a href='https://x.com/sen_alsobrooks/status/2127828873735725287' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Said on X</a> after the vote that she voted for Schumer, as she said she would before the vote.", null],
   "Jon Ossoff": [null, "Abstained and didn't vote for anyone, <a href='https://x.com/siobhanehughes/status/2127822707022852398' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Siobhan Hughes reported on X</a>.", null],
   "Adam Hamilton": [0, "Voted for Van Hollen, <a href='https://x.com/igorbobic/status/2127808197553754385' target='_blank' rel='noopener' onclick='event.stopPropagation()'>Igor Bobic reported on X</a>.", null],
   "Troy Jackson": [0, "Voted for Van Hollen, as he said he would before the vote.", null],
@@ -1522,7 +1523,7 @@ const CANDIDATES = [
 // a race called, someone announcing, a wave of support, big reported support or rumors, someone reaching 29, a vote date change)
 // NEWS_UPDATED = the check (short form, like LAST_MOVE) that last added a NEWS entry. When it matches the latest check
 // (LAST_UPDATED), the News light at the top of the page is green; otherwise it's orange.
-const NEWS_UPDATED = "Dec. 1, 2:15 PM";
+const NEWS_UPDATED = "Dec. 1, 3:15 PM";
 const NEWS = [
   ["Nov. 3", "", "significant", "Democrats win back the Senate majority",
     "Democrats flip enough seats on election night to take control of the Senate. Schumer calls it a \"generational remake\" of the chamber, and the question of whether he stays on as leader takes off right away.",
@@ -1685,6 +1686,10 @@ const NEWS = [
     "Sen.-elect Juliana Stratton of Illinois said on X that she didn't vote for Schumer, but didn't say whether she voted for Van Hollen.",
     "Stratton stays in Opposing Schumer, with a dashed green ring for partly revealing her vote. She counts toward the senators known not to have voted for Schumer.",
     [["Juliana Stratton (X)", "https://x.com/JulianaStratton/status/2127810327777562773"]]],
+  ["Dec. 1", "3:15 PM", "no movement", "Alsobrooks confirms she voted for Schumer",
+    "Sen. Angela Alsobrooks of Maryland said on X that she voted for Schumer in the leader vote, as she had said she would.",
+    "Alsobrooks stays in Support Schumer and now has a ring for revealing her vote.",
+    [["Angela Alsobrooks (X)", "https://x.com/sen_alsobrooks/status/2127828873735725287"]]],
 ];
 /* ======================================================================== */
 
