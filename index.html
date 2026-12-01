@@ -3087,7 +3087,7 @@ function shotSimsDraw() {
       P.rr(x, y, cw, ch, 14, i === lead ? shotTint(col, .07, T.BG) : T.BG, i === lead ? col : T.RULE, i === lead ? 2 : 1.5);
       if (nm) await P.face(nm, s2, ring, mid, y + 44, 28, 3);
       else { P.dot(mid, y + 44, 27, shotTint(ring, .22, T.BG), ring, 3); P.text("28", mid, y + 51, { w: 800, px: 19, color: T.dark ? "#cdbff2" : "#4b3a85", align: "center" }); }
-      P.text(simPct(n, st.kept) + "%", mid, y + 128, { w: 800, px: 50, color: col, align: "center" });
+      P.text(simPct1(n, st.kept) + "%", mid, y + 128, { w: 800, px: 50, color: col, align: "center" });
       P.text(lbl, mid, y + 158, { w: 700, px: 17, align: "center" });
       P.text(`${simFmt(n)} of ${simFmt(st.kept)} runs`, mid, y + 180, { px: 14.5, color: T.MUTED, align: "center" });
     }
@@ -3140,7 +3140,7 @@ function shotPersonDraw(name) {
   const note = p.cat === "No public position" ? (rec[3] || NO_POSITION_DEFAULT) : (rec[2] || "");
   const noteTxt = String(note).replace(/<a\b[^>]*>(.*?)<\/a>/g, "$1").replace(/<[^>]+>/g, "");
   const lab = p.fixed != null ? (p.fixed ? "Safe Schumer" : "Safe Van Hollen") : simLabel(last.s);
-  const pct = x => Math.round(100 * x) + "%";
+  const pct = x => (100 * x).toFixed(1) + "%";
   const lean = s => Math.round(100 * s) === 50 ? ["50%", "Each side", "#8a6fd1"] : s >= .5 ? [`${pct(s)}`, "Schumer", "#2F6FD0"] : [`${pct(1 - s)}`, "Van Hollen", "#12A6CC"];
   return async P => {
     const { W, T, PAD, g } = P;
@@ -3216,12 +3216,12 @@ function shotGroupDraw(names, title) {
       P.text(r.p.name, tx, cy - 14, { w: 800, px: 26, maxW: 300 });
       P.text(`${STATE_NAMES[r.p.st] || r.p.st} · ${L(r.p.cat)}`, tx, cy + 12, { px: 16, color: T.MUTED, maxW: 300 });
       P.pill(r.lab, tx, cy + 22, SIM_GC[r.lab] || "#a58ae0", { px: 13 });
-      const bx = PAD + 450, bw = W - PAD - bx, bh = 48, by = cy - 34, pS = Math.round(100 * r.share);
+      const bx = PAD + 450, bw = W - PAD - bx, bh = 48, by = cy - 34, pS = Math.round(1000 * r.share) / 10;
       P.g.save(); P.rr(bx, by, bw, bh, 10); P.g.clip();
       P.g.fillStyle = "#12A6CC"; P.g.fillRect(bx, by, bw, bh); P.g.fillStyle = "#2F6FD0"; P.g.fillRect(bx, by, bw * r.share, bh);
       P.g.globalAlpha = .9; P.g.fillStyle = "#fff"; P.g.fillRect(bx + bw / 2 - 1.5, by, 3, bh); P.g.restore();
-      if (pS >= 12) P.text(`${pS}%${pS >= 25 ? " Schumer" : ""}`, bx + 16, by + 31, { w: 800, px: 19, color: "#fff" });
-      if (pS <= 88) P.text(`${100 - pS}%${pS <= 75 ? " Van Hollen" : ""}`, bx + bw - 16, by + 31, { w: 800, px: 19, color: "#fff", align: "right" });
+      if (pS >= 12) P.text(`${pS.toFixed(1)}%${pS >= 25 ? " Schumer" : ""}`, bx + 16, by + 31, { w: 800, px: 19, color: "#fff" });
+      if (pS <= 88) P.text(`${(100 - pS).toFixed(1)}%${pS <= 75 ? " Van Hollen" : ""}`, bx + bw - 16, by + 31, { w: 800, px: 19, color: "#fff", align: "right" });
       P.text(`Schumer in ${simFmt(r.cnt)} runs`, bx, by + bh + 25, { px: 15, color: T.MUTED });
       P.text(`Van Hollen in ${simFmt(st.kept - r.cnt)} runs`, bx + bw, by + bh + 25, { px: 15, color: T.MUTED, align: "right" });
       y += 128;
@@ -4434,7 +4434,7 @@ function simList() {
   const rows = V.roster.map((p, i) => ({ p, i, share: st.kept ? st.per[i] / st.kept : p.p, b: base.per[i] / base.kept }));
   rows.forEach(r => { r.shift = r.share - r.b; r.lab = r.p.fixed != null ? (r.p.fixed ? "Safe Schumer" : "Safe Van Hollen") : simLabel(r.share); });
   const row = r => {
-    const p = r.p, lk = simLocks[p.name], pctS = Math.round(100 * r.share), cnt = st.kept ? st.per[r.i] : 0, c = SIM_GC[r.lab];
+    const p = r.p, lk = simLocks[p.name], pctS = Math.round(1000 * r.share) / 10, cnt = st.kept ? st.per[r.i] : 0, c = SIM_GC[r.lab];
     const color = p.fixed === 1 ? "#03045E" : p.fixed === 0 ? "#06566B" : COLORS[p.cat] || "#B8BDC4";
     const sh = Object.keys(simLocks).length && p.fixed == null && lk == null && Math.abs(r.shift) >= .005 ? `<span class="shift ${r.shift > 0 ? "up" : "dn"}">${r.shift > 0 ? "▲" : "▼"} ${Math.abs(Math.round(100 * r.shift))} pts ${r.shift > 0 ? "toward Schumer" : "toward Van Hollen"}</span>` : "";
     const why = p.factors.length ? `<ul>${p.factors.map(f => `<li><span class="pts ${f.pts > 0 ? "s" : "v"}">${f.pts > 0 ? "+" : "−"}${Math.abs(f.pts).toFixed(2)}</span><span>${f.what} <span class="ty">· ${f.type}${f.src[1] ? ` · <a href="${f.src[1]}" target="_blank" rel="noopener">${f.src[0]}</a>` : ""}</span></span></li>`).join("")}</ul>` +
@@ -4442,7 +4442,7 @@ function simList() {
       : `<ul><li><span class="pts">0.00</span><span>No sourced factors yet, so this senator starts at a coin flip.</span></li></ul>`;
     return `<div class="srow" data-name="${p.name}"${p.abstain ? ' style="filter:grayscale(1);opacity:.6"' : ""}>${avatar(p.name, p.st, color, 42)}
       <div class="who"><b>${p.name}</b><span>${STATE_NAMES[p.st] || p.st} · ${L(p.cat)}${p.abstain ? " · Not voting" : ""}</span><br><span class="lab" style="--c:${c}">${r.lab}</span></div>
-      <div class="sbar" title="${pctS}% Schumer, ${100 - pctS}% Van Hollen"><div class="sS" style="width:${100 * r.share}%"></div>${pctS >= 12 ? `<span class="pl l">${pctS}%${pctS >= 25 ? " Schumer" : ""}</span>` : ""}${pctS <= 88 ? `<span class="pl r">${100 - pctS}%${pctS <= 70 ? " Van Hollen" : ""}</span>` : ""}</div>
+      <div class="sbar" title="${pctS.toFixed(1)}% Schumer, ${(100 - pctS).toFixed(1)}% Van Hollen"><div class="sS" style="width:${100 * r.share}%"></div>${pctS >= 12 ? `<span class="pl l">${pctS.toFixed(1)}%${pctS >= 25 ? " Schumer" : ""}</span>` : ""}${pctS <= 88 ? `<span class="pl r">${(100 - pctS).toFixed(1)}%${pctS <= 70 ? " Van Hollen" : ""}</span>` : ""}</div>
       <div class="slock">${p.fixed != null ? `<button type="button" class="s" disabled title="Candidates always vote for themselves">S</button><button type="button" class="v" disabled>VH</button>` :
         `<button type="button" class="s" data-lock="1" aria-pressed="${lk === 1}" title="Lock to Schumer">S</button><button type="button" class="v" data-lock="0" aria-pressed="${lk === 0}" title="Lock to Van Hollen">VH</button>`}</div>
       <div class="scount">Schumer in ${simFmt(cnt)} of ${simFmt(st.kept)} runs<br>Van Hollen in ${simFmt(st.kept - cnt)} of ${simFmt(st.kept)} runs${sh}</div>
@@ -4640,7 +4640,7 @@ function spOpen(name) {
   const ownEv = events.filter(v => v.own), moves = events.filter(v => v.e[2].length);
   const bio = SP_BIO[name] ? SP_BIO[name].map(x => `<p>${x}</p>`).join("") :
     `<p>${elect ? "Senator-elect" : "U.S. senator"} from ${STATE_NAMES[p.st] || p.st}.</p>`;
-  const pct = x => Math.round(100 * x) + "%";
+  const pct = x => (100 * x).toFixed(1) + "%";
   // Show whichever candidate the senator leans toward (95% Van Hollen, not 5% Schumer)
   const lean = s => Math.round(100 * s) === 50 ? ["50%", "Each side", "#8a6fd1"] : s >= .5 ? [pct(s), "Schumer", "#2F6FD0"] : [pct(1 - s), "Van Hollen", "#12A6CC"];
   const leanTxt = s => { const [v, who] = lean(s); return who === "Each side" ? "50% each side" : `${v} ${who}`; };
@@ -4705,7 +4705,7 @@ function spDraw() {
       `<text x="${x1 + 8}" y="${Y(0) - 18}" style="fill:#0e8cab;font-weight:800">↓ Van Hollen</text>` +
       (cmp ? all.filter(a => a.r.name !== name).map(a => `<path d="${a.pts.map((q, k) => (k ? "L" : "M") + X(q.t).toFixed(1) + " " + Y(100 * q.p.s).toFixed(1)).join("")}" fill="none" stroke="var(--muted)" stroke-width="1.4" opacity=".22"/>`).join("") : ""),
     lines: [{ v: q => Math.round(1000 * q.s) / 10, split: [50, "#2F6FD0", "#12A6CC"], c: "#2F6FD0", who: [name, p.st, color],
-              tag: q => q.s >= .5 ? `${Math.round(100 * q.s)}% Schumer` : `${Math.round(100 * (1 - q.s))}% Van Hollen` }],
+              tag: q => q.s >= .5 ? `${(100 * q.s).toFixed(1)}% Schumer` : `${(100 * (1 - q.s)).toFixed(1)}% Van Hollen` }],
     marks: (X, Y, base) => events.filter(v => v.e[2].length).map(v => {
       if (v.own || cmp) return "";
       const to = v.e[2][0][3] === "Opposing Schumer" ? "Will not support" : v.e[2][0][3];
