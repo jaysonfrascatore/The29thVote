@@ -4125,12 +4125,12 @@ const SIM_HISTORY = [
   ["Nov. 30, 5 PM", 31.62, 26, 37, 78, 15.6, 6.5, "No change in public positions."],
   ["Nov. 30, 6 PM", 31.62, 26, 37, 78, 15.6, 6.5, "No change in public positions."],
   ["Nov. 30, 7 PM", 31.21, 26, 36, 82.7, 17.3, 0, "Chris Murphy moved from Unclear to No public position: he will not vote in the Dec. 1 leader election due to health reasons. 55 senators now vote, so 28 wins."],
-  ["Nov. 30, 8:30 PM", 30.52, 26, 35, 78.5, 14.7, 6.9, "Amy Klobuchar is reported to be abstaining because she plans to resign from the Senate after winning the governor's race (The Banner). 54 senators now vote, so 28 is a majority, and a 27-27 tie is possible."],
   ["Nov. 30, 8 PM", 31.21, 26, 36, 82.7, 17.3, 0, "No change in public positions."],
-  ["Nov. 30, 9 PM", 30.52, 26, 35, 78.5, 14.7, 6.9, "No change in public positions."],
-  ["Nov. 30, 10 PM", 30.52, 26, 35, 78.5, 14.7, 6.9, "No change in public positions."],
-  ["Nov. 30, 11 PM", 30.52, 26, 35, 78.5, 14.7, 6.9, "No change in public positions."],
-  ["Dec. 1, 12 AM", 30.52, 26, 35, 78.5, 14.7, 6.9, "No change in public positions."],
+  ["Nov. 30, 8:30 PM", 30.52, 26, 35, 78.48078480784808, 14.652146521465214, 6.867068670686707, "Amy Klobuchar is reported to be abstaining because she plans to resign from the Senate after winning the governor's race (The Banner). 54 senators now vote, so 28 is a majority, and a 27-27 tie is possible."],
+  ["Nov. 30, 9 PM", 30.52, 26, 35, 78.48078480784808, 14.652146521465214, 6.867068670686707, "No change in public positions."],
+  ["Nov. 30, 10 PM", 30.52, 26, 35, 78.48078480784808, 14.652146521465214, 6.867068670686707, "No change in public positions."],
+  ["Nov. 30, 11 PM", 30.52, 26, 35, 78.48078480784808, 14.652146521465214, 6.867068670686707, "No change in public positions."],
+  ["Dec. 1, 12 AM", 30.52, 26, 35, 78.48078480784808, 14.652146521465214, 6.867068670686707, "No change in public positions."],
 ];
 
 /* ---------- Simulations tab ---------- */
@@ -4282,7 +4282,7 @@ function simSamples() {
       `<div class="sur">${surV.length ? `<b>Leaned Schumer, voted Van Hollen:</b> ${surV.join(", ")}<br>` : ""}${surS.length ? `<b>Leaned Van Hollen, voted Schumer:</b> ${surS.join(", ")}` : ""}${!sur.length ? "Everyone voted the way they lean." : ""}</div></div>`;
   }).join("");
 }
-function simPoint(st, when) { return [when, Math.round(st.mean * 100) / 100, st.lo, st.hi, Math.round(1000 * st.sWin / st.kept) / 10, Math.round(1000 * st.vWin / st.kept) / 10, Math.round(1000 * st.tie / st.kept) / 10, ""]; }
+function simPoint(st, when) { return [when, Math.round(st.mean * 100) / 100, st.lo, st.hi, 100 * st.sWin / st.kept, 100 * st.vWin / st.kept, 100 * st.tie / st.kept, ""]; }
 const SIM_MONTHS = { "Jan.": 0, "Feb.": 1, "March": 2, "April": 3, "May": 4, "June": 5, "July": 6, "Aug.": 7, "Sept.": 8, "Oct.": 9, "Nov.": 10, "Dec.": 11 };
 function simStamp(label) {   // "Nov. 13, 4 PM" or "Dec. 1" -> hours since Jan 1 (Eastern wall clock)
   const m = String(label).match(/^(\w+\.?) (\d+)(?:, (\d+)(?::(\d+))? (AM|PM))?$/);
@@ -4290,7 +4290,7 @@ function simStamp(label) {   // "Nov. 13, 4 PM" or "Dec. 1" -> hours since Jan 1
   const h = m[3] ? (+m[3] % 12) + (m[5] === "PM" ? 12 : 0) : 12;
   return Date.UTC(2026, SIM_MONTHS[m[1]], +m[2], h, +(m[4] || 0)) / 3600000;
 }
-const simWin = p => Math.round(10 * (p[4] + p[6] / 2)) / 10;
+const simWin = p => p[4] + p[6] / 2;   // no rounding: the chart shows this to one decimal, the same as the headline
 // Trend points: 56 voters before Nov. 30, 7 PM, 55 from 7 PM (Murphy out), and 54 from 8:30 PM (Klobuchar out too).
 const votingAt = p => { const t = simStamp(p[0]); if (t == null) return TOTAL; return t >= simStamp("Nov. 30, 8:30 PM") ? VOTING : t >= simStamp("Nov. 30, 7 PM") ? TOTAL - 1 : TOTAL; };   // a 28-28 tie counts as a coin flip
 let simTrendClose = null;
