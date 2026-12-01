@@ -3007,7 +3007,7 @@ function shotHistogram(P, x, y, w, h) {
     const c = hst[k], bh = c ? Math.max(2, (base - top) * c / max) : 0, bx = x + (k - lo) * bw;
     const tie = VOTING % 2 === 0 && k === VOTING / 2, col = tie ? "#8a6fd1" : k >= NEEDED ? "#2F6FD0" : "#12A6CC";
     if (bh) P.rr(bx + 2, base - bh, bw - 4, bh, 3, col);
-    if (c) P.text(c > 999 ? (c / 1000).toFixed(1) + "k" : String(c), bx + bw / 2, base - bh - 6, { w: 600, px: bw < 26 ? 11 : 12.5, color: T.MUTED, align: "center" });
+    if (c) P.text(c.toLocaleString("en-US"), bx + bw / 2, base - bh - 6, { w: 600, px: bw < 26 ? 11 : 12.5, color: T.MUTED, align: "center" });
     P.text(String(k), bx + bw / 2, base + 21, { w: 600, px: 13, color: T.MUTED, align: "center" });
   }
   return y + h;
@@ -4252,7 +4252,7 @@ function simHist() {
     const tie = VOTING % 2 === 0 && k === VOTING / 2, col = tie ? "#8a6fd1" : k >= NEEDED ? "#2F6FD0" : "#12A6CC";
     s += `<g class="hb${simPick === k ? " on" : ""}" data-k="${k}"><rect x="${x}" y="0" width="${bw}" height="${H}" fill="transparent"/>` +
       `<rect x="${x + 2}" y="${H - bh}" width="${bw - 4}" height="${bh}" rx="3" fill="${col}"/>` +
-      (c ? `<text x="${x + bw / 2}" y="${H - bh - 5}" text-anchor="middle" style="font-size:${bw < 22 ? 8.5 : 10}px">${c > 999 ? (c / 1000).toFixed(1) + "k" : c}</text>` : "") +
+      (c ? `<text x="${x + bw / 2}" y="${H - bh - 5}" text-anchor="middle" style="font-size:${bw < 22 ? 8.5 : 10}px">${c.toLocaleString("en-US")}</text>` : "") +
       `<text x="${x + bw / 2}" y="${H + 17}" text-anchor="middle">${k}</text><title>${k} Schumer, ${VOTING - k} Van Hollen${VOTING % 2 === 0 && k === VOTING / 2 ? " (tie)" : ""}: ${simFmt(c)} runs</title></g>`;
   }
   s += `</svg>`;
