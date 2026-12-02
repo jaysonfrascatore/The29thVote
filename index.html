@@ -558,6 +558,7 @@
   .pv-drill-list li > div { min-width: 0; }
   .pv-drill-list b { font-size: 13.5px; } .pv-drill-list .stn { color: var(--muted); font-size: 12px; margin-left: 4px; }
   .pv-drill-list .why { font-size: 12px; color: var(--muted); line-height: 1.38; margin-top: 2px; }
+  .pv-drill-list .why a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
   .pv-drill-list .fin { font-size: 12px; font-weight: 700; margin-top: 2px; }
   .pv-drill-warn { font-size: 12.5px; color: #b4471c; margin: 0 0 10px; }
   .pv-seg.n { background: var(--pN); color: var(--ink); }
@@ -5597,7 +5598,7 @@ function pvSpec() {
     const s = sp ? sp[0] : v ? "toss" : 1, k = s === 1 ? "ss" : s === 0 ? "sv" : "t";
     g[k].push([n, st]); side[n] = k;
     why[n] = sp && sp[1] ? sp[1] : v ? "Said they didn't vote for Schumer, but not who they voted for." :
-      pre[n] === "Support" ? "Backed Schumer in public before the vote and hasn't said otherwise." : "Hasn't said how they voted. Nearly every ballot nobody has confirmed went to Schumer.";
+      pre[n] === "Support" ? "Backed Schumer in public before the vote and hasn't said otherwise." : "It's almost mathematically certain Schumer had this senator's support.";
   });
   const tossS = d.S - g.cs.length - g.ss.length, tossV = d.V - g.cv.length - g.sv.length, tossOut = g.t.length - tossS - tossV;
   return { g, why, side, pre, out, d, tossS, tossV, tossOut, ok: tossS >= 0 && tossV >= 0 && tossOut >= 0 };
@@ -5634,7 +5635,7 @@ function pvDrillHTML(key) {
   const item = ([n, st]) => { const k = side[n], cv = CV[n];
     const ns = typeof NOT_SCHUMER_VOTES !== "undefined" ? NOT_SCHUMER_VOTES[n] : null;
     const line = isPre ? `<div class="fin" style="color:${PV_SIDE[k][1]}">\u2192 ${k === "o" ? "Voted " + (cv ? cv[0] : "someone else") : PV_SIDE[k][0]}</div>` :
-      `<div class="why">${cv ? plain(cv[1]) : key === "post-x" && ns ? plain(ns[0]) : why[n] || ""}</div>`;
+      `<div class="why">${cv ? cv[1] + (cv[2] ? ` <a href="${cv[2][1]}" target="_blank" rel="noopener">${cv[2][0]}</a>` : "") : key === "post-x" && ns ? ns[0] : why[n] || ""}</div>`;
     return `<li>${avatar(n, st, isPre ? (PV_SIDE[k] || [])[1] || col : col, 36)}<div><b>${n}</b><span class="stn">${STATE_NAMES[st] || st}</span>${line}</div></li>`; };
   const warn = key === "fin-t" || key === "fin-ss" || key === "fin-sv" ? (sp.ok ? "" : `<p class="pv-drill-warn">Heads up: the speculated votes don't fit the reported ${tallyText()} tally (${sp.tossS} Schumer, ${sp.tossV} Van Hollen left for the Toss Ups). Check SPECULATED_VOTES.</p>`) : "";
   const cnt = key === "post-x" ? `${d.gone} ballot${d.gone === 1 ? "" : "s"}` : key === "post-s" || key === "post-v" ? `${list.length} confirmed` : `${list.length} senator${list.length === 1 ? "" : "s"}`;
