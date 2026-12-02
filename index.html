@@ -3510,7 +3510,7 @@ function shotAnalysisDraw() {
     bar(y, [[d.S, "#2F6FD0"], [d.other, PINK, false, "#3a0a20"], [d.abst, ABSTAIN_COLOR], [d.gone, NG, true, T.INK], [d.V, "#12A6CC", false, "#06313d"]]);
     y += 64;
     const G = pvSpec().g;
-    P.text("Speculated", lx - 16, y + 22, { w: 700, px: 15, align: "right" }); P.text("our read", lx - 16, y + 40, { px: 13, color: T.MUTED, align: "right" });
+    P.text("Speculated", lx - 16, y + 22, { w: 700, px: 15, align: "right" }); P.text("Jayson's speculated read", lx - 16, y + 40, { px: 13, color: T.MUTED, align: "right" });
     bar(y, [[G.cs.length, "#2F6FD0"], [G.ss.length, "#2F6FD0", true, T.INK], [G.t.length, TOSS_UP_COLOR], [G.o.length, PINK, false, "#3a0a20"], [G.a.length, ABSTAIN_COLOR], [G.sv.length, "#12A6CC", true, T.INK], [G.cv.length, "#12A6CC", false, "#06313d"]]);
     const mx = lx + NEEDED * unit; P.dash(mx, y - 140, mx, y + 52, T.INK, 2, [5, 4], .55);
     P.text(`${NEEDED} to win`, mx, y - 146, { w: 700, px: 13, align: "center" });
@@ -5797,12 +5797,12 @@ function renderAnalysis() {
       ${seg("pre-s", "s", pS, `${pS} senators publicly backed Schumer`)}${seg("pre-n", "n", pU, `${pU} voting senators had no public pick`)}${seg("pre-v", "v", pV, `${pV} senators publicly backed Van Hollen`)}</div></div>
     <div class="pv-row"><div class="rl">Post-vote<span>confirmed, the reported ${tallyText()}</span></div><div class="pv-bar">${mark}
       ${seg("post-s", "s", S, `Schumer got ${S} votes`)}${seg("post-o", "o", other, `${other} known vote${other === 1 ? "" : "s"} for ${otherNames.join(" and ")}`)}${seg("post-a", "a", abst, `${abst} confirmed abstention${abst === 1 ? "" : "s"}`)}${seg("post-x", "x", gone, `${gone} of the ${VOTING} ballots aren't accounted for in the reported count`)}${seg("post-v", "v", V, `Van Hollen got ${V} votes`)}</div></div>
-    <div class="pv-row"><div class="rl">Speculated<span>our read from context clues</span></div><div class="pv-bar">${mark}
+    <div class="pv-row"><div class="rl">Speculated<span>Jayson's speculated read based on context</span></div><div class="pv-bar">${mark}
       ${seg("fin-cs", "s", G.cs.length, `${G.cs.length} confirmed Schumer votes`)}${seg("fin-ss", "ss", G.ss.length, `${G.ss.length} speculated Schumer votes`)}${seg("fin-t", "t", G.t.length, `${G.t.length} Toss Ups`)}${seg("fin-o", "o", G.o.length, `${G.o.length} confirmed vote${G.o.length === 1 ? "" : "s"} for ${otherNames.join(" and ")}`)}${seg("fin-a", "a", G.a.length, `${G.a.length} confirmed abstention${G.a.length === 1 ? "" : "s"}`)}${seg("fin-sv", "sv", G.sv.length, `${G.sv.length} speculated Van Hollen vote${G.sv.length === 1 ? "" : "s"}`)}${seg("fin-cv", "v", G.cv.length, `${G.cv.length} confirmed Van Hollen votes`)}</div></div>
   </div>
   <div class="pv-key"><span><i style="background:var(--pS)"></i>Schumer</span><span><i style="background:rgba(47,111,208,.36);box-shadow:inset 0 0 0 1.5px #2F6FD0"></i>Speculated Schumer</span><span><i style="background:${TOSS_UP_COLOR}"></i>Toss Up</span>
     <span><i style="background:var(--pN)"></i>No public pick</span>${other ? `<span><i style="background:${OTHER_VOTE_COLOR}"></i>${otherNames.join(", ")}</span>` : ""}${abst ? `<span><i style="background:${ABSTAIN_COLOR}"></i>Abstained</span>` : ""}<span><i style="background:rgba(18,166,204,.34);box-shadow:inset 0 0 0 1.5px #12A6CC"></i>Speculated Van Hollen</span><span><i style="background:var(--pV)"></i>Van Hollen</span>${gone > 0 ? `<span><i style="background:repeating-linear-gradient(45deg,var(--pN) 0 3px,transparent 3px 5px);box-shadow:inset 0 0 0 1px var(--pN)"></i>Not in the reported tally</span>` : ""}</div>
-  <p class="pv-tapnote">Click or tap any part of a bar to see who's in it. The Speculated bar is our read from what senators said and the math.</p>
+  <p class="pv-tapnote">Click or tap any part of a bar to see who's in it. The Speculated bar is Jayson's speculated read based on what senators said and the math.</p>
   <p class="pv-fine" style="margin-top:4px">${spx.d.notSKnown} of the ${spx.d.notS} senators who didn't vote for Schumer are known.</p>
   <div class="pv-drill" id="pvDrill" hidden></div>`;
   const gainS = S - pS, gainV = V - pV;
