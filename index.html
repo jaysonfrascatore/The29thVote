@@ -560,6 +560,7 @@
   .pv-drill-list .why { font-size: 12px; color: var(--muted); line-height: 1.38; margin-top: 2px; }
   .pv-drill-list .why a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
   .pv-drill-list .fin { font-size: 12px; font-weight: 700; margin-top: 2px; }
+  .pv-drill-upd { font-size: 12px; color: var(--muted); margin: 12px 0 0; font-style: italic; }
   .pv-drill-warn { font-size: 12.5px; color: #b4471c; margin: 0 0 10px; }
   .pv-seg.n { background: var(--pN); color: var(--ink); }
   .pv-chamber-sec { max-width: 1000px; }
@@ -1464,11 +1465,14 @@ const NOT_SCHUMER_VOTES = {
 // listed here counts as speculated Schumer. A senator in CONFIRMED_VOTES always shows as confirmed, whatever this says.
 const SPECULATED_VOTES = {
   "Juliana Stratton": [0, "Had said for months she wouldn't back Schumer, so Van Hollen is the likeliest pick."],
-  "Elizabeth Warren": ["toss", "Reported member of the anti-Schumer \u201cFight Club\u201d who declined to say how she voted when reporters asked after the vote (Boston Globe, The Intercept)."],
+  "Elizabeth Warren": [1, "Moved into the No. 3 spot in Senate Democratic leadership, replacing Klobuchar, which points to a Schumer vote. She declined to say how she voted when reporters asked after the vote."],
   "Ron Wyden": [1, "An anonymous source in Schumer's camp indicated Wyden voted for Schumer. He hasn't confirmed it himself."],
-  "Adam Schiff": ["toss", "Never said publicly where he stood, and had the lowest pre-vote odds for Schumer (39.6% in the simulations) of anyone not already confirmed or a Toss Up. Hasn't said how he voted."],
   "James Talarico": ["toss", "Declined to say before the vote whether he'd back Schumer, and hasn't said how he voted."],
+  "Chris Pappas": ["toss", "Said voters want new voices and a new generation of leadership in the Senate, and declined to say before the vote whether he'd back Schumer. Hasn't said how he voted."],
+  "Mary Peltola": ["toss", "Never said where she stood on the leader race, and hasn't said how she voted."],
 };
+// Date shown under the Speculated Schumer and Toss Up lists on the Post-Vote tab. Change it whenever SPECULATED_VOTES changes.
+const SPECULATED_UPDATED = "December 3rd";
 const TOSS_UP_COLOR = "#8E5BC8";   // Toss Up on the Post-Vote tab (the tracker's Unclear purple)
 const OTHER_VOTE_COLOR = "#FF499E";   // votes for someone other than Schumer or Van Hollen
 const ABSTAIN_COLOR = "#ff6b35";   // senators who abstained in the leader vote
@@ -5654,7 +5658,7 @@ function pvDrillHTML(key) {
     "post-v": [`Van Hollen \u00b7 ${d.V} votes`, "#12A6CC", g.cv, `${g.cv.length} of his ${d.V} votes are confirmed by name. ${d.V - g.cv.length} ${d.V - g.cv.length === 1 ? "is" : "are"} still unknown.`],
     "fin-cs": ["Confirmed Schumer", "#2F6FD0", g.cs, "They said how they voted, or it was reported."],
     "fin-ss": ["Speculated Schumer", "rgba(47,111,208,.45)", g.ss, `They haven't said how they voted. Schumer got ${d.S} votes, so ${d.S - g.cs.length} of the ${unk} senators who haven't confirmed a ballot voted for him and only ${unkNotS} didn't. Going by what they said before the vote, these are the likeliest Schumer votes.`],
-    "fin-t": ["Toss Up", "#8E5BC8", g.t, sp.ok ? `By the math, these ${g.t.length} cast ${sp.tossS} Schumer vote${sp.tossS === 1 ? "" : "s"}, ${sp.tossV} Van Hollen vote${sp.tossV === 1 ? "" : "s"} and ${sp.tossOut} ballot${sp.tossOut === 1 ? "" : "s"} outside the reported ${tallyText()} count, but there's no way yet to tell whose was whose.` : "Their ballots haven't been confirmed, and the clues point both ways."],
+    "fin-t": ["Toss Up", "#8E5BC8", g.t, sp.ok ? `By the math, ${sp.tossS === 0 ? `none of these ${g.t.length} voted for Schumer. Together they cast` : `these ${g.t.length} cast`} ${(l => l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l[l.length - 1] : l[0] || "no counted ballots")([[sp.tossS, "Schumer vote"], [sp.tossV, "Van Hollen vote"], [sp.tossOut, "ballot", " outside the reported " + tallyText() + " count"]].filter(x => x[0] > 0).map(([n, w, tail]) => `${n} ${w}${n === 1 ? "" : "s"}${tail || ""}`))}, but there's no way yet to tell whose was whose.` : "Their ballots haven't been confirmed, and the clues point both ways."],
     "fin-o": [`Voted ${d.otherNames.join(", ")}`, "#FF499E", g.o, "Voted for someone who wasn't running for leader."],
     "fin-a": ["Abstained", "#ff6b35", g.a, "Didn't vote for anyone."],
     "fin-sv": ["Speculated Van Hollen", "rgba(18,166,204,.45)", g.sv, "No confirmed Van Hollen vote yet, but the clues point that way."],
@@ -5670,7 +5674,7 @@ function pvDrillHTML(key) {
   const warn = key === "fin-t" || key === "fin-ss" || key === "fin-sv" ? (sp.ok ? "" : `<p class="pv-drill-warn">Heads up: the speculated votes don't fit the reported ${tallyText()} tally (${sp.tossS} Schumer, ${sp.tossV} Van Hollen left for the Toss Ups). Check SPECULATED_VOTES.</p>`) : "";
   const cnt = key === "post-x" ? `${d.gone} ballot${d.gone === 1 ? "" : "s"}` : key === "post-s" || key === "post-v" ? `${list.length} confirmed` : `${list.length} senator${list.length === 1 ? "" : "s"}`;
   return `<div class="pv-drill-h"><i style="background:${col}"></i><b>${title}</b><span>${cnt}</span><button type="button" class="pv-drill-x" data-pvclose aria-label="Close">\u00d7</button></div>
-    <p class="pv-drill-sub">${sub}</p>${warn}<ul class="pv-drill-list">${list.slice().sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0])).map(item).join("")}</ul>`;
+    <p class="pv-drill-sub">${sub}</p>${warn}<ul class="pv-drill-list">${list.slice().sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0])).map(item).join("")}</ul>${(key === "fin-t" || key === "fin-ss") && typeof SPECULATED_UPDATED !== "undefined" ? `<p class="pv-drill-upd">Updated as of ${SPECULATED_UPDATED}.</p>` : ""}`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-pvseg],[data-pvclose]"); if (!b) return;
